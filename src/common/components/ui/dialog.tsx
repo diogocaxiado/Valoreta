@@ -34,10 +34,10 @@ const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed left-[50%] top-[50%] z-50 w-full max-w-md translate-x-[-50%] translate-y-[-50%]",
+        "fixed left-[50%] top-[50%] z-50 w-[calc(100vw-1.5rem)] sm:w-full max-w-md max-h-[90dvh] overflow-y-auto translate-x-[-50%] translate-y-[-50%]",
         "bg-card text-card-foreground",
-        "border border-border/50 shadow-lg",
-        "p-6",
+        "border border-border/50 shadow-lg rounded-sm",
+        "p-4 sm:p-6",
         "data-[state=open]:animate-in data-[state=closed]:animate-out",
         "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
         "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
@@ -74,7 +74,7 @@ const DialogTitle = React.forwardRef<
   <DialogPrimitive.Title
     ref={ref}
     className={cn(
-      "text-h4 font-montserrat font-bold uppercase tracking-widest",
+      "text-lg sm:text-xl md:text-h4 font-montserrat font-bold uppercase tracking-widest",
       className
     )}
     {...props}

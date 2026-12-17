@@ -39,14 +39,14 @@ export function CardAgents({
   const isParticipant = !canInteract;
 
   return (
-    <section className="flex justify-center items-center relative z-10 px-2 sm:px-4">
+    <section className="flex justify-center items-center relative z-10 w-full">
       <div
-        className={`flex flex-wrap justify-center items-center gap-1 sm:gap-1.5 w-[94%] sm:w-[88%] md:w-3/4 lg:w-3/5 xl:w-2/4 max-w-4xl p-2 sm:p-2.5 md:p-3 mt-1 md:mt-2 border-2 border-white/50 bg-black/80 relative transition-all ${
-          randomAgent ? "lg:mr-8" : ""
-        } ${isParticipant ? "grayscale-[30%] after:absolute after:inset-0 after:bg-black/20 after:pointer-events-none" : ""}`}
+        className={`flex flex-wrap justify-center items-center gap-1 sm:gap-1.5 w-full max-w-2xl xl:max-w-3xl 2xl:max-w-4xl mx-auto p-1.5 sm:p-2 xl:p-2.5 border-2 border-white/50 bg-black/80 relative transition-all ${
+          isParticipant ? "grayscale-[30%] after:absolute after:inset-0 after:bg-black/20 after:pointer-events-none" : ""
+        }`}
       >
         {isParticipant && (
-          <span className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-10 text-[9px] sm:text-[10px] font-montserrat font-bold uppercase tracking-wider text-white/50 bg-black/60 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-sm border border-white/10 pointer-events-none">
+          <span className="absolute top-1 right-1 sm:top-1.5 sm:right-1.5 z-10 text-[9px] sm:text-[10px] font-montserrat font-bold uppercase tracking-wider text-white/50 bg-black/60 px-1.5 sm:px-2 py-0.5 rounded-sm border border-white/10 pointer-events-none">
             👤 Visualização
           </span>
         )}
@@ -55,7 +55,7 @@ export function CardAgents({
           const enabled = isAgentEnabled(agent);
           const isWinner = randomAgent === agent.uuid;
 
-          const baseSizing = "w-12 sm:w-14 md:w-16 lg:w-20 p-0.5 sm:p-1";
+          const baseSizing = "w-[18%] min-w-[46px] max-w-[58px] sm:w-12 sm:min-w-0 sm:max-w-none md:w-14 lg:w-11 xl:w-14 2xl:w-16 p-0.5 sm:p-1";
 
           let agentSelected =
             isWinner

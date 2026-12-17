@@ -50,14 +50,14 @@ export function RoleFilter({
   }, [agents, enabledAgents]);
 
   return (
-    <section className="flex justify-center items-center relative z-10 mt-2 sm:mt-3 md:mt-4 px-2">
-      <div className="flex flex-wrap justify-center gap-1.5 sm:gap-2">
+    <section className="flex justify-center items-center relative z-10 w-full">
+      <div className="flex flex-wrap justify-center gap-1 sm:gap-1.5">
         {roles.map((role) => {
           const allEnabled = role.enabledCount === role.total;
           const noneEnabled = role.enabledCount === 0;
 
           let btnClass =
-            "flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1 sm:py-1.5 rounded border-2 transition-all duration-200 ";
+            "flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded border-2 transition-all duration-200 ";
 
           if (allEnabled) {
             btnClass +=

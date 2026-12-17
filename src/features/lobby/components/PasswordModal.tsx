@@ -63,7 +63,7 @@ export function PasswordModal({
           <div className="flex flex-col gap-2">
             <label
               htmlFor="join-name"
-              className="text-sm text-muted-foreground font-prompt uppercase tracking-wider"
+              className="text-xs sm:text-sm text-muted-foreground font-prompt uppercase tracking-wider"
             >
               Seu nome
             </label>
@@ -81,7 +81,7 @@ export function PasswordModal({
           <div className="flex flex-col gap-2">
             <label
               htmlFor="access-password"
-              className="text-sm text-muted-foreground font-prompt uppercase tracking-wider"
+              className="text-xs sm:text-sm text-muted-foreground font-prompt uppercase tracking-wider"
             >
               Senha
             </label>
@@ -96,10 +96,10 @@ export function PasswordModal({
           </div>
 
           {error && (
-            <p className="text-sm text-destructive font-prompt">{error}</p>
+            <p className="text-xs sm:text-sm text-destructive font-prompt">{error}</p>
           )}
 
-          <div className="flex justify-end gap-2 mt-2">
+          <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 mt-2">
             <Button
               variant="outline"
               size="default"

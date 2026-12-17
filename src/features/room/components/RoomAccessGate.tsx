@@ -167,8 +167,8 @@ export function RoomAccessGate({
 
   if (step.phase === "checking" || step.phase === "joining") {
     return (
-      <main className="flex flex-col justify-center items-center w-screen h-screen bg-black">
-        <div className="animate-pulse text-valorant-cyan font-montserrat font-bold text-h2 uppercase tracking-widest">
+      <main className="flex flex-col justify-center items-center w-full min-h-[100dvh] bg-black px-4 text-center">
+        <div className="animate-pulse text-valorant-cyan font-montserrat font-bold text-xl sm:text-2xl md:text-h2 uppercase tracking-widest">
           {step.phase === "checking" ? "Verificando sala..." : "Entrando..."}
         </div>
       </main>
@@ -177,13 +177,13 @@ export function RoomAccessGate({
 
   if (step.phase === "error") {
     return (
-      <main className="flex flex-col justify-center items-center w-screen h-screen bg-black gap-6 px-6">
+      <main className="flex flex-col justify-center items-center w-full min-h-[100dvh] bg-black gap-6 px-4 py-6">
         <div className="flex flex-col items-center gap-3 max-w-md text-center">
-          <h1 className="text-h3 text-valorant-red font-montserrat font-bold uppercase tracking-widest">
+          <h1 className="text-xl sm:text-2xl md:text-h3 text-valorant-red font-montserrat font-bold uppercase tracking-widest">
             {step.title}
           </h1>
           {step.description && (
-            <p className="text-body text-muted-foreground font-prompt leading-relaxed">
+            <p className="text-sm sm:text-body text-muted-foreground font-prompt leading-relaxed">
               {step.description}
             </p>
           )}
@@ -197,13 +197,13 @@ export function RoomAccessGate({
 
   if (step.phase === "needs_name") {
     return (
-      <main className="flex flex-col justify-center items-center w-screen h-screen bg-black">
-        <div className="bg-card text-card-foreground border border-border/50 shadow-lg p-6 w-full max-w-md">
+      <main className="flex flex-col justify-center items-center w-full min-h-[100dvh] bg-black px-4 py-6">
+        <div className="bg-card text-card-foreground border border-border/50 shadow-lg rounded-sm p-4 sm:p-6 w-full max-w-md">
           <div className="flex flex-col gap-4">
-            <h2 className="text-h4 font-montserrat font-bold uppercase tracking-widest">
+            <h2 className="text-lg sm:text-xl md:text-h4 font-montserrat font-bold uppercase tracking-widest">
               Entrar na sala
             </h2>
-            <p className="text-small text-muted-foreground font-prompt">
+            <p className="text-xs sm:text-small text-muted-foreground font-prompt">
               Informe seu nome para entrar na sala.
             </p>
             <Input
@@ -236,13 +236,13 @@ export function RoomAccessGate({
 
   if (step.phase === "needs_password") {
     return (
-      <main className="flex flex-col justify-center items-center w-screen h-screen bg-black">
-        <div className="bg-card text-card-foreground border border-border/50 shadow-lg p-6 w-full max-w-md">
+      <main className="flex flex-col justify-center items-center w-full min-h-[100dvh] bg-black px-4 py-6">
+        <div className="bg-card text-card-foreground border border-border/50 shadow-lg rounded-sm p-4 sm:p-6 w-full max-w-md">
           <div className="flex flex-col gap-4">
-            <h2 className="text-h4 font-montserrat font-bold uppercase tracking-widest">
+            <h2 className="text-lg sm:text-xl md:text-h4 font-montserrat font-bold uppercase tracking-widest">
               Sala protegida
             </h2>
-            <p className="text-small text-muted-foreground font-prompt">
+            <p className="text-xs sm:text-small text-muted-foreground font-prompt">
               Esta sala é protegida por senha. Informe seu nome e a senha.
             </p>
             <Input

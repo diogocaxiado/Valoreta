@@ -65,30 +65,30 @@ export function LobbyPage() {
     step.phase === "error" ? step.error : null
 
   return (
-    <main className="relative w-screen h-screen overflow-hidden flex flex-col justify-between">
+    <main className="relative w-full min-h-[100dvh] overflow-x-hidden overflow-y-auto flex flex-col justify-between">
       <Background type="video" src={BgScreen} />
 
-      <div className="flex justify-between items-center relative z-10">
-        <div className="py-2 sm:py-4 px-4 sm:px-8">
-          <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-display z-10 text-neon-blue font-valorant">
+      <div className="relative z-10 flex flex-col-reverse md:flex-row md:justify-between md:items-center w-full">
+        <div className="pt-3 pb-1 md:py-4 px-4 sm:px-8 text-center md:text-left">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-display z-10 text-neon-blue font-valorant">
             vAloreta
           </h1>
         </div>
 
-        <div className="absolute top-0 left-1/2 transform -translate-x-1/2 z-20">
+        <div className="md:absolute md:top-0 md:left-1/2 md:-translate-x-1/2 z-20 flex justify-center">
           <Topbar title="Lobby" />
         </div>
       </div>
 
-      <div className="flex-1 flex flex-col justify-center items-end p-4 sm:p-6 md:p-8 relative z-10">
+      <div className="flex-1 flex flex-col justify-center items-center lg:items-end p-4 sm:p-6 lg:p-8 relative z-10">
         <div
           className="
-            flex flex-col gap-4 sm:gap-6 md:gap-8
-            border border-cyan-400 rounded-br-2xl p-4 sm:p-6 md:p-8
+            flex flex-col gap-3 sm:gap-5 lg:gap-6
+            border border-cyan-400 rounded-br-2xl p-4 sm:p-6 lg:p-8
             bg-gradient-to-b from-cyan-800/30 to-transparent
             shadow-[0_0_15px_rgba(0,255,255,0.7)]
             backdrop-blur-sm
-            max-w-md w-full sm:w-auto
+            max-w-md w-full
           "
         >
           <LobbyButton
@@ -178,8 +178,8 @@ export function LobbyPage() {
       )}
 
       {showNamePrompt && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="bg-card text-card-foreground border border-border/50 shadow-lg p-4 sm:p-6 w-full max-w-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-4">
+          <div className="bg-card text-card-foreground border border-border/50 shadow-lg rounded-sm p-4 sm:p-6 w-full max-w-md max-h-[90dvh] overflow-y-auto">
             <div className="flex flex-col gap-4">
               <h2 className="text-sm sm:text-base md:text-h4 font-montserrat font-bold uppercase tracking-widest">
                 Entrar na sala

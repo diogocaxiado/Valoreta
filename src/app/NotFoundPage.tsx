@@ -5,9 +5,9 @@ export function NotFoundPage() {
   const navigate = useNavigate();
 
   return (
-    <main className="flex flex-col items-center justify-center min-h-screen bg-black text-white font-prompt">
-      <h1 className="text-display font-montserrat font-black tracking-widest text-valorant-red mb-4">404</h1>
-      <p className="text-body-lg text-valorant-light font-prompt mb-8">
+    <main className="flex flex-col items-center justify-center min-h-[100dvh] bg-black text-white font-prompt px-4 text-center">
+      <h1 className="text-6xl sm:text-display font-montserrat font-black tracking-widest text-valorant-red mb-4">404</h1>
+      <p className="text-base sm:text-body-lg text-valorant-light font-prompt mb-8">
         Página não encontrada
       </p>
       <Button

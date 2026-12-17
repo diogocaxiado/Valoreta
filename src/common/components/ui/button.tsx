@@ -50,11 +50,11 @@ const buttonVariants = cva(
         ].join(" "),
       },
       size: {
-        default: "h-11 px-6 py-2 text-xl",
-        sm: "h-9 px-4 text-base",
-        lg: "h-14 px-12 py-3 text-3xl",
+        default: "h-10 sm:h-11 px-4 sm:px-6 py-2 text-sm sm:text-base lg:text-lg",
+        sm: "h-8 sm:h-9 px-3 sm:px-4 text-xs sm:text-sm",
+        lg: "h-12 sm:h-14 px-8 sm:px-12 py-2.5 sm:py-3 text-lg sm:text-2xl",
         xl: "h-16 px-16 py-4 text-4xl",
-        icon: "h-11 w-11",
+        icon: "h-10 w-10 sm:h-11 sm:w-11",
       },
     },
     defaultVariants: {
