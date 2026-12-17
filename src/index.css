@@ -37,12 +37,35 @@
 
   html,
   body {
-    @apply font-prompt overflow-hidden h-full w-full;
+    @apply font-prompt min-h-full w-full overflow-x-hidden;
     background-color: black;
   }
 
   #root {
-    @apply h-full w-full overflow-hidden;
+    @apply min-h-full w-full overflow-x-hidden;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 255, 255, 0.35) rgba(0, 0, 0, 0.6);
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.6);
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: rgba(0, 255, 255, 0.35);
+    border-radius: 3px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 255, 255, 0.6);
   }
 }
 

@@ -36,13 +36,13 @@ export function LobbyButton({
         w-full text-left
       "
     >
-      <IconComponent className="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 text-cyan-300 shrink-0" />
+      <IconComponent className="w-10 h-10 sm:w-14 sm:h-14 lg:w-16 lg:h-16 xl:w-20 xl:h-20 text-cyan-300 shrink-0" />
 
-      <div className="flex flex-col gap-1 sm:gap-2 w-44 sm:w-56 md:w-64 min-w-0">
-        <h3 className="text-base sm:text-lg md:text-xl text-white font-montserrat font-bold uppercase text-center truncate">
+      <div className="flex flex-col gap-1 sm:gap-1.5 flex-1 min-w-0 sm:w-56 lg:w-64">
+        <h3 className="text-sm sm:text-base lg:text-xl text-white font-montserrat font-bold uppercase text-center truncate">
           {title}
         </h3>
-        <p className="text-xs sm:text-sm md:text-base text-white text-center font-prompt">
+        <p className="text-xs sm:text-sm text-white text-center font-prompt">
           {description}
         </p>
       </div>

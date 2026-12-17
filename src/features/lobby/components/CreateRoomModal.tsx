@@ -117,7 +117,7 @@ export function CreateRoomModal({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="border-cyan-400/50 max-w-xl md:max-w-2xl bg-black/95 backdrop-blur-md p-5 sm:p-6">
+      <DialogContent className="border-cyan-400/50 max-w-xl md:max-w-2xl bg-black/95 backdrop-blur-md p-4 sm:p-6">
         <DialogHeader className="mb-2">
           <DialogTitle className="text-xl sm:text-2xl font-valorant text-neon-blue">
             Salas Multiplayer
@@ -128,12 +128,12 @@ export function CreateRoomModal({
         </DialogHeader>
 
         {/* Abas de Navegação */}
-        <div className="flex border-b border-cyan-400/30 gap-2 mb-4">
+        <div className="grid grid-cols-2 sm:flex border-b border-cyan-400/30 gap-1 sm:gap-2 mb-3 sm:mb-4">
           <button
             type="button"
             onClick={() => setActiveTab("list")}
             className={`
-              flex items-center gap-2 px-3 sm:px-4 py-2 font-montserrat text-xs sm:text-sm font-bold uppercase tracking-wider
+              flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 px-2 sm:px-4 py-2 font-montserrat text-[11px] sm:text-sm font-bold uppercase tracking-wider whitespace-nowrap
               border-b-2 transition-all cursor-pointer
               ${
                 activeTab === "list"
@@ -142,7 +142,7 @@ export function CreateRoomModal({
               }
             `}
           >
-            <UserGroupIcon className="w-4 h-4" />
+            <UserGroupIcon className="w-4 h-4 shrink-0" />
             <span>Salas Disponíveis</span>
             <span
               className={`
@@ -162,7 +162,7 @@ export function CreateRoomModal({
             type="button"
             onClick={() => setActiveTab("create")}
             className={`
-              flex items-center gap-2 px-3 sm:px-4 py-2 font-montserrat text-xs sm:text-sm font-bold uppercase tracking-wider
+              flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 px-2 sm:px-4 py-2 font-montserrat text-[11px] sm:text-sm font-bold uppercase tracking-wider whitespace-nowrap
               border-b-2 transition-all cursor-pointer
               ${
                 activeTab === "create"
@@ -171,7 +171,7 @@ export function CreateRoomModal({
               }
             `}
           >
-            <PlusIcon className="w-4 h-4" />
+            <PlusIcon className="w-4 h-4 shrink-0" />
             <span>Criar Nova Sala</span>
           </button>
         </div>
@@ -193,7 +193,7 @@ export function CreateRoomModal({
               </div>
 
               {/* Filtro por tipo de sala */}
-              <div className="flex gap-1 border border-cyan-400/30 rounded p-0.5 bg-black/40 shrink-0">
+              <div className="grid grid-cols-3 sm:flex gap-1 border border-cyan-400/30 rounded p-0.5 bg-black/40 shrink-0">
                 <button
                   type="button"
                   onClick={() => setFilterType("all")}
@@ -233,7 +233,7 @@ export function CreateRoomModal({
             </div>
 
             {/* Lista de Salas */}
-            <div className="max-h-[300px] overflow-y-auto pr-1 flex flex-col gap-2">
+            <div className="max-h-[40dvh] sm:max-h-[300px] overflow-y-auto pr-1 flex flex-col gap-2">
               {loadingRooms ? (
                 <div className="flex flex-col items-center justify-center py-12 gap-2 text-cyan-400/70">
                   <ArrowPathIcon className="w-6 h-6 animate-spin" />
@@ -327,8 +327,8 @@ export function CreateRoomModal({
               )}
             </div>
 
-            <div className="flex justify-between items-center border-t border-cyan-400/20 pt-3 mt-1">
-              <span className="text-[11px] text-white/40 font-prompt">
+            <div className="flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-2 border-t border-cyan-400/20 pt-3 mt-1">
+              <span className="text-[11px] text-white/40 font-prompt text-center sm:text-left">
                 Sincronização em tempo real das salas ativas
               </span>
               <Button

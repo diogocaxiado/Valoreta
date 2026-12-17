@@ -10,6 +10,7 @@ interface PlayerListProps {
   hostName?: string
   onTransferHost?: (newHostId: string) => void
   isConnected?: boolean
+  className?: string
 }
 
 export function PlayerList({
@@ -20,9 +21,14 @@ export function PlayerList({
   hostName,
   onTransferHost,
   isConnected = true,
+  className,
 }: PlayerListProps) {
   return (
-    <div className="flex flex-col w-56 sm:w-60 md:w-64 bg-black/85 border border-white/20 rounded-sm p-3 sm:p-4 max-h-[38vh] backdrop-blur-sm shadow-lg">
+    <div
+      className={`flex flex-col w-full bg-black/85 border border-white/20 rounded-sm p-3 xl:p-4 backdrop-blur-sm shadow-lg ${
+        className ?? ""
+      }`}
+    >
       <div className="flex items-center justify-between mb-2 sm:mb-3">
         <div className="text-xs sm:text-small font-prompt text-muted-foreground uppercase tracking-wider truncate pr-1">
           Jogadores ({playerCount}/{MAX_PLAYERS})
@@ -89,7 +95,7 @@ export function PlayerList({
         </p>
       )}
 
-      <div className="flex flex-col gap-1.5 overflow-y-auto max-h-[22vh] pr-0.5">
+      <div className="flex flex-col gap-1.5 overflow-y-auto flex-1 min-h-0 pr-0.5">
         {players.map((player) => {
           const isCurrentPlayer = player.id === currentPlayerId
 

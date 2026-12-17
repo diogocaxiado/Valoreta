@@ -100,7 +100,7 @@ export function ShareRoomModal({ open, onOpenChange, roomId, onGoToRoom, loading
             </Button>
           </div>
 
-          <div className="flex justify-end gap-2 mt-2">
+          <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 mt-2">
             <Button
               variant={onGoToRoom ? "outline" : "default"}
               size="default"
