@@ -22,6 +22,7 @@ import {
 import { AgentPortrait } from "./components/AgentPortrait";
 import { AgentOverview } from "./components/AgentOverview";
 import { RouletteMessage } from "./components/RouletteMessage";
+import { RouletteTip } from "./components/RouletteTip";
 import { CardAgents } from "./components/CardAgents";
 import { RoleFilter } from "./components/RoleFilter";
 import { PlayerList } from "./components/PlayerList";
@@ -90,6 +91,7 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [mobilePlayersOpen, setMobilePlayersOpen] = useState(false);
   const [mobileHistoryOpen, setMobileHistoryOpen] = useState(false);
+  const [tipDismissed, setTipDismissed] = useState(false);
 
   const handleCopyRoomUrl = useCallback(async () => {
     if (!roomId) return;
@@ -239,6 +241,8 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
       className="h-9 sm:h-10 px-5 sm:px-7 text-xs sm:text-sm lg:text-sm"
     />
   );
+
+  const showRouletteTip = Boolean(randomAgent) && !isSpinning && canAct && !tipDismissed;
 
   return (
     <main className="relative w-full min-h-[100dvh] lg:h-[100dvh] overflow-x-hidden overflow-y-auto lg:overflow-hidden flex flex-col">
@@ -437,6 +441,11 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
                   canInteract={canAct}
                   isSpinning={isSpinning}
                 />
+
+                <RouletteTip
+                  visible={showRouletteTip}
+                  onDismiss={() => setTipDismissed(true)}
+                />
               </div>
             )}
           </div>
@@ -547,6 +556,11 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
               handleEnabledAgent={handleEnabledAgent}
               canInteract={canAct}
               isSpinning={isSpinning}
+            />
+
+            <RouletteTip
+              visible={showRouletteTip}
+              onDismiss={() => setTipDismissed(true)}
             />
           </div>
         )}
