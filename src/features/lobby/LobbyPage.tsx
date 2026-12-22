@@ -92,7 +92,7 @@ export function LobbyPage() {
       <Background type="video" src={BgScreen} />
       <div className="fixed inset-0 z-0 pointer-events-none bg-gradient-to-br from-black/85 via-black/60 to-black/80" />
 
-      <header className="relative z-20 w-full flex justify-center shrink-0">
+      <header className="relative z-20 w-full flex items-center justify-end px-2 sm:px-4 pt-2 sm:pt-2.5 pb-1 shrink-0">
         <Topbar title="Lobby" />
       </header>
 
@@ -199,7 +199,7 @@ export function LobbyPage() {
                       onClick={handleRoomCodeSubmit}
                       disabled={!roomCode.trim() || loading}
                       loading={step.phase === "checking_room"}
-                      className="whitespace-nowrap text-xs sm:text-sm"
+                      className="whitespace-nowrap"
                     >
                       Entrar
                     </Button>

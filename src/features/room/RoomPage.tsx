@@ -220,7 +220,7 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
         <p className="text-white font-prompt text-sm sm:text-base md:text-lg">{error.message}</p>
         <ShadcnButton
           variant="outline"
-          size="lg"
+          size="default"
           onClick={() => navigate("/")}
         >
           Voltar ao início
@@ -238,7 +238,7 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
       loading={isSpinning}
       restricted={isMultiplayer && !canAct}
       tooltip={isMultiplayer && !canAct ? "Apenas o host da sala pode executar esta ação." : undefined}
-      className="h-9 sm:h-10 px-5 sm:px-7 text-xs sm:text-sm lg:text-sm"
+      className="px-6"
     />
   );
 
@@ -248,88 +248,23 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
     <main className="relative w-full min-h-[100dvh] lg:h-[100dvh] overflow-x-hidden overflow-y-auto lg:overflow-hidden flex flex-col">
       <Background type="video" src={BgScreen} />
 
-      {/* Top Header Bar — SOLO fica à direita para não competir com o personagem no centro */}
-      <header className="relative z-30 w-full flex flex-wrap items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center gap-2 px-2 sm:px-4 pt-2 sm:pt-2.5 pb-1 shrink-0">
+      {/* Top Header Bar — indicador de modo/sala sempre no canto superior direito */}
+      <header className="relative z-30 w-full flex flex-wrap items-center justify-between gap-2 px-2 sm:px-4 pt-2 sm:pt-2.5 pb-1 shrink-0">
         <div className="flex justify-start items-center gap-2">
           <ShadcnButton
             variant="outline"
-            size="sm"
+            size="default"
             onClick={() => {
               if (isMultiplayer && roomId) {
                 leaveRoom(roomId, playerId!)
               }
               navigate("/")
             }}
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs h-auto"
+            className="gap-1.5"
           >
             <ArrowLeftIcon className="w-4 h-4" />
             <span>Voltar</span>
           </ShadcnButton>
-        </div>
-
-        <div className="flex items-center justify-center">
-          {isMultiplayer ? (
-            <div className="relative w-fit mx-auto">
-              <div
-                className="
-                  flex items-center gap-1.5 sm:gap-2
-                  px-2.5 sm:px-4 py-1
-                  border border-cyan-400 border-t-0
-                  bg-gradient-to-b from-cyan-800/30 to-transparent
-                  shadow-[0_0_12px_rgba(0,255,255,0.55)]
-                  backdrop-blur-sm
-                "
-              >
-                <span className="text-[11px] sm:text-xs md:text-sm text-white font-montserrat font-bold uppercase whitespace-nowrap">
-                  Sala:
-                </span>
-                <span className="text-[11px] sm:text-xs md:text-sm text-valorant-cyan font-montserrat font-bold uppercase tracking-widest relative inline-block">
-                  <span className="invisible">{roomId}</span>
-                  <span className={`absolute inset-0 flex items-center ${codeVisible ? "text-[11px] sm:text-sm" : "text-sm sm:text-lg"}`}>
-                    {codeVisible ? roomId : "•".repeat(roomId!.length)}
-                  </span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setCodeVisible((v) => !v)}
-                  className="text-white/50 hover:text-white transition-colors p-0.5 sm:p-1 rounded-sm cursor-pointer"
-                  title={codeVisible ? "Ocultar código da sala" : "Mostrar código da sala"}
-                >
-                  {codeVisible ? (
-                    <EyeIcon className="w-4 h-4" />
-                  ) : (
-                    <EyeSlashIcon className="w-4 h-4" />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleCopyRoomUrl}
-                  className={`
-                    flex items-center gap-1 px-2 py-1 rounded-sm text-[10px] sm:text-xs font-montserrat font-bold uppercase tracking-wider
-                    transition-all duration-150 cursor-pointer ml-0.5
-                    ${copiedUrl
-                      ? "bg-valorant-green/20 text-valorant-green border border-valorant-green/50 shadow-[0_0_10px_rgba(30,255,60,0.3)]"
-                      : "bg-cyan-950/60 hover:bg-cyan-900/60 text-cyan-300 hover:text-white border border-cyan-400/40 hover:border-cyan-400 shadow-[0_0_8px_rgba(0,255,255,0.2)]"
-                    }
-                  `}
-                  title="Copiar link da sala para enviar aos amigos"
-                >
-                  {copiedUrl ? (
-                    <>
-                      <CheckIcon className="w-3.5 h-3.5 text-valorant-green" />
-                      <span className="hidden sm:inline">Copiado!</span>
-                    </>
-                  ) : (
-                    <>
-                      <LinkIcon className="w-3.5 h-3.5" />
-                      <span className="hidden sm:inline">Copiar link</span>
-                      <span className="sm:hidden">Link</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
-          ) : null}
         </div>
 
         <div className="flex items-center justify-end gap-2">
@@ -366,7 +301,56 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
             </button>
           </div>
 
-          {!isMultiplayer && <Topbar title="Solo" />}
+          {isMultiplayer ? (
+            <Topbar title="Sala:">
+              <span className="text-[11px] sm:text-xs md:text-sm text-valorant-cyan font-montserrat font-bold uppercase tracking-widest relative inline-block">
+                <span className="invisible">{roomId}</span>
+                <span className={`absolute inset-0 flex items-center ${codeVisible ? "text-[11px] sm:text-sm" : "text-sm sm:text-base"}`}>
+                  {codeVisible ? roomId : "•".repeat(roomId!.length)}
+                </span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setCodeVisible((v) => !v)}
+                className="text-white/50 hover:text-white transition-colors p-0.5 rounded-sm cursor-pointer"
+                title={codeVisible ? "Ocultar código da sala" : "Mostrar código da sala"}
+              >
+                {codeVisible ? (
+                  <EyeIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                ) : (
+                  <EyeSlashIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={handleCopyRoomUrl}
+                className={`
+                  flex items-center gap-1 px-2 py-0.5 rounded-sm text-[10px] sm:text-xs font-montserrat font-bold uppercase tracking-wider
+                  transition-all duration-150 cursor-pointer
+                  ${copiedUrl
+                    ? "bg-valorant-green/20 text-valorant-green border border-valorant-green/50 shadow-[0_0_10px_rgba(30,255,60,0.3)]"
+                    : "bg-cyan-950/60 hover:bg-cyan-900/60 text-cyan-300 hover:text-white border border-cyan-400/40 hover:border-cyan-400 shadow-[0_0_8px_rgba(0,255,255,0.2)]"
+                  }
+                `}
+                title="Copiar link da sala para enviar aos amigos"
+              >
+                {copiedUrl ? (
+                  <>
+                    <CheckIcon className="w-3.5 h-3.5 text-valorant-green" />
+                    <span className="hidden sm:inline">Copiado!</span>
+                  </>
+                ) : (
+                  <>
+                    <LinkIcon className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Copiar link</span>
+                    <span className="sm:hidden">Link</span>
+                  </>
+                )}
+              </button>
+            </Topbar>
+          ) : (
+            <Topbar title="Solo" />
+          )}
         </div>
       </header>
 
