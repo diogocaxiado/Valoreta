@@ -50,11 +50,11 @@ const buttonVariants = cva(
         ].join(" "),
       },
       size: {
-        default: "h-10 sm:h-11 px-4 sm:px-6 py-2 text-sm sm:text-base lg:text-lg",
-        sm: "h-8 sm:h-9 px-3 sm:px-4 text-xs sm:text-sm",
-        lg: "h-12 sm:h-14 px-8 sm:px-12 py-2.5 sm:py-3 text-lg sm:text-2xl",
-        xl: "h-16 px-16 py-4 text-4xl",
-        icon: "h-10 w-10 sm:h-11 sm:w-11",
+        default: "h-9 sm:h-10 px-4 sm:px-5 text-xs sm:text-sm",
+        sm: "h-9 sm:h-10 px-3.5 sm:px-4 text-xs sm:text-sm",
+        lg: "h-9 sm:h-10 px-5 sm:px-6 text-xs sm:text-sm",
+        xl: "h-12 px-8 text-sm sm:text-base",
+        icon: "h-9 w-9 sm:h-10 sm:w-10",
       },
     },
     defaultVariants: {
@@ -77,7 +77,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     const Spinner = () => (
       <svg
-        className="animate-spin h-5 w-5 mr-2"
+        className="animate-spin h-4 w-4 mr-2"
         xmlns="http://www.w3.org/2000/svg"
         fill="none"
         viewBox="0 0 24 24"

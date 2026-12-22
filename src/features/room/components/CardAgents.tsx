@@ -41,7 +41,7 @@ export function CardAgents({
   return (
     <section className="flex justify-center items-center relative z-10 w-full">
       <div
-        className={`flex flex-wrap justify-center items-center gap-1 sm:gap-1.5 w-full max-w-2xl xl:max-w-3xl 2xl:max-w-4xl mx-auto p-1.5 sm:p-2 xl:p-2.5 border-2 border-white/50 bg-black/80 relative transition-all ${
+        className={`flex flex-wrap justify-center items-center gap-1 sm:gap-1.5 lg:gap-2 w-full max-w-2xl lg:max-w-3xl xl:max-w-4xl 2xl:max-w-5xl mx-auto p-1.5 sm:p-2 lg:p-2.5 border border-white/50 bg-black/80 relative transition-all ${
           isParticipant ? "grayscale-[30%] after:absolute after:inset-0 after:bg-black/20 after:pointer-events-none" : ""
         }`}
       >
@@ -54,12 +54,15 @@ export function CardAgents({
         {agents.map((agent) => {
           const enabled = isAgentEnabled(agent);
           const isWinner = randomAgent === agent.uuid;
+          const isLockedWinner = isWinner && !isSpinning;
 
-          const baseSizing = "w-[18%] min-w-[46px] max-w-[58px] sm:w-12 sm:min-w-0 sm:max-w-none md:w-14 lg:w-11 xl:w-14 2xl:w-16 p-0.5 sm:p-1";
+          const baseSizing = "w-[18%] min-w-[44px] max-w-[56px] sm:w-12 sm:min-w-0 sm:max-w-none md:w-12 lg:w-[52px] xl:w-[60px] 2xl:w-[68px] p-0.5 sm:p-1";
 
           let agentSelected =
             isWinner
-              ? `${baseSizing} opacity-100 transition-opacity duration-300 ease-in-out border-2 border-valorant-green bg-white/10 shadow-[0_0_12px_rgba(30,255,60,0.4)] cursor-pointer hover:scale-105 hover:transition-all hover:ease-in-out hover:duration-75`
+              ? isLockedWinner
+                ? `${baseSizing} z-20 opacity-100 border-2 border-valorant-green bg-white/15 animate-card-winner cursor-pointer`
+                : `${baseSizing} opacity-100 border-2 border-valorant-green bg-white/10 shadow-[0_0_12px_rgba(30,255,60,0.4)]`
               : `${baseSizing} opacity-50 transition-all duration-300 ease-in-out border-2 border-white/30 bg-white/10`;
 
           if (!randomAgent) {
@@ -78,10 +81,16 @@ export function CardAgents({
               key={agent.uuid}
               className={`${agentSelected} relative select-none`}
               onClick={() => handleChoiceAgent(agent)}
-              title={!canInteract ? "Apenas o Host pode gerenciar os agentes" : undefined}
+              title={
+                !canInteract
+                  ? "Apenas o Host pode gerenciar os agentes"
+                  : isLockedWinner
+                  ? "Clique para desmarcar e liberar os filtros"
+                  : undefined
+              }
             >
               {!enabled && !isWinner && (
-                <XMarkIcon className="absolute top-0.5 left-0.5 sm:top-1 sm:left-1 w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-red-500" />
+                <XMarkIcon className="absolute top-0.5 left-0.5 w-3.5 h-3.5 sm:w-4 sm:h-4 text-red-500" />
               )}
 
               <img
@@ -91,7 +100,7 @@ export function CardAgents({
               />
 
               {isWinner && (
-                <span className="absolute bottom-0.5 sm:bottom-1 left-1/2 -translate-x-1/2 text-[6px] sm:text-[7px] md:text-[8px] font-montserrat font-bold uppercase tracking-wider text-valorant-green bg-black/80 px-1 py-0.5 rounded-sm whitespace-nowrap">
+                <span className="absolute bottom-0.5 sm:bottom-1 left-1/2 -translate-x-1/2 text-[6px] sm:text-[7px] md:text-[8px] lg:text-[9px] font-montserrat font-bold uppercase tracking-wider text-valorant-green bg-black/80 px-1 py-0.5 rounded-sm whitespace-nowrap">
                   Sorteado
                 </span>
               )}

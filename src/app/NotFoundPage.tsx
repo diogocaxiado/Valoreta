@@ -12,7 +12,7 @@ export function NotFoundPage() {
       </p>
       <Button
         variant="outline"
-        size="lg"
+        size="default"
         onClick={() => navigate("/")}
       >
         Voltar ao início

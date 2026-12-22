@@ -11,8 +11,8 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       <input
         type={type}
         className={cn(
-          "flex h-11 w-full rounded-sm border border-border/50 bg-background/60 px-4 py-2",
-          "text-foreground text-base font-prompt",
+          "flex h-9 sm:h-10 w-full rounded-sm border border-border/50 bg-background/60 px-4 py-2",
+          "text-foreground text-sm font-prompt",
           "placeholder:text-muted-foreground",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           "disabled:cursor-not-allowed disabled:opacity-40",

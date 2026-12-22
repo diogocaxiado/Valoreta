@@ -188,7 +188,7 @@ export function RoomAccessGate({
             </p>
           )}
         </div>
-        <Button variant="outline" size="lg" onClick={() => navigate("/")}>
+        <Button variant="outline" size="default" onClick={() => navigate("/")}>
           Voltar ao lobby
         </Button>
       </main>
