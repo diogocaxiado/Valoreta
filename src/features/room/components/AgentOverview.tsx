@@ -31,18 +31,18 @@ export function AgentOverview({
 
   return (
     <Card
-      className={`flex flex-col w-full p-3 sm:p-4 xl:p-5 border-2 border-white/50 bg-black/85 backdrop-blur-sm shadow-none overflow-y-auto ${
+      className={`flex flex-col w-full p-3.5 sm:p-4 lg:p-5 xl:p-6 border border-white/50 bg-black/85 backdrop-blur-sm shadow-none overflow-y-auto ${
         className ?? ""
       }`}
     >
-      <strong className="font-montserrat font-bold text-xs sm:text-sm uppercase tracking-widest text-valorant-cyan">
+      <strong className="font-montserrat font-bold text-xs lg:text-sm uppercase tracking-widest text-valorant-cyan">
         {getAgentClass("displayName")}
       </strong>
-      <h2 className="text-2xl sm:text-3xl lg:text-3xl xl:text-4xl 2xl:text-5xl font-montserrat font-extrabold uppercase tracking-wide leading-none text-valorant-yellow break-words">
+      <h2 className="text-2xl sm:text-3xl lg:text-4xl 2xl:text-5xl font-montserrat font-extrabold uppercase tracking-wide leading-none text-valorant-yellow break-words mt-0.5">
         {getAgentData("displayName")}
       </h2>
 
-      <div className="grid grid-cols-5 gap-1 my-2 sm:my-3 xl:my-4">
+      <div className="grid grid-cols-5 gap-1 lg:gap-1.5 my-3 sm:my-4 lg:my-5">
         <CardAbilities
           name="INFO"
           src={getAgentClass("displayIcon")}
@@ -63,16 +63,17 @@ export function AgentOverview({
             )
         )}
       </div>
-      <p className="break-words w-full font-prompt text-xs sm:text-sm xl:text-base font-semibold text-valorant-light leading-relaxed">
+
+      <p className="break-words w-full font-prompt text-xs sm:text-sm lg:text-base font-semibold text-valorant-light leading-relaxed">
         {typeof descriptionAbility === "object"
           ? descriptionAbility.description
           : getAgentClass("description")}
       </p>
 
-      <strong className="text-xs sm:text-sm xl:text-base font-montserrat my-2 sm:my-3 font-bold uppercase tracking-wide text-white">
+      <strong className="text-xs lg:text-sm font-montserrat my-2.5 sm:my-3 font-bold uppercase tracking-wide text-white">
         {getAgentClass("displayName")}
       </strong>
-      <p className="w-full font-prompt text-xs sm:text-sm xl:text-base text-left text-white leading-relaxed">
+      <p className="w-full font-prompt text-xs sm:text-sm lg:text-base text-left text-white leading-relaxed">
         {getAgentClass("description")}
       </p>
     </Card>

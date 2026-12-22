@@ -236,6 +236,7 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
       loading={isSpinning}
       restricted={isMultiplayer && !canAct}
       tooltip={isMultiplayer && !canAct ? "Apenas o host da sala pode executar esta ação." : undefined}
+      className="h-9 sm:h-10 px-5 sm:px-7 text-xs sm:text-sm lg:text-sm"
     />
   );
 
@@ -243,21 +244,21 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
     <main className="relative w-full min-h-[100dvh] lg:h-[100dvh] overflow-x-hidden overflow-y-auto lg:overflow-hidden flex flex-col">
       <Background type="video" src={BgScreen} />
 
-      {/* Top Header Bar */}
-      <header className="relative z-30 w-full flex flex-wrap items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center gap-2 px-2 sm:px-4 pt-2 sm:pt-3 pb-1 shrink-0">
-        <div className="flex justify-start">
+      {/* Top Header Bar — SOLO fica à direita para não competir com o personagem no centro */}
+      <header className="relative z-30 w-full flex flex-wrap items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center gap-2 px-2 sm:px-4 pt-2 sm:pt-2.5 pb-1 shrink-0">
+        <div className="flex justify-start items-center gap-2">
           <ShadcnButton
             variant="outline"
-            size="default"
+            size="sm"
             onClick={() => {
               if (isMultiplayer && roomId) {
                 leaveRoom(roomId, playerId!)
               }
               navigate("/")
             }}
-            className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm h-auto"
+            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs h-auto"
           >
-            <ArrowLeftIcon className="w-4 h-4 sm:w-5 sm:h-5" />
+            <ArrowLeftIcon className="w-4 h-4" />
             <span>Voltar</span>
           </ShadcnButton>
         </div>
@@ -267,20 +268,20 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
             <div className="relative w-fit mx-auto">
               <div
                 className="
-                  flex items-center gap-1.5 sm:gap-3
-                  px-2.5 sm:px-5 py-1 sm:py-1.5
+                  flex items-center gap-1.5 sm:gap-2
+                  px-2.5 sm:px-4 py-1
                   border border-cyan-400 border-t-0
                   bg-gradient-to-b from-cyan-800/30 to-transparent
-                  shadow-[0_0_15px_rgba(0,255,255,0.7)]
+                  shadow-[0_0_12px_rgba(0,255,255,0.55)]
                   backdrop-blur-sm
                 "
               >
-                <span className="text-[11px] sm:text-sm md:text-base lg:text-h4 text-white font-montserrat font-bold uppercase whitespace-nowrap">
+                <span className="text-[11px] sm:text-xs md:text-sm text-white font-montserrat font-bold uppercase whitespace-nowrap">
                   Sala:
                 </span>
-                <span className="text-[11px] sm:text-sm md:text-base lg:text-h4 text-valorant-cyan font-montserrat font-bold uppercase tracking-widest relative inline-block">
+                <span className="text-[11px] sm:text-xs md:text-sm text-valorant-cyan font-montserrat font-bold uppercase tracking-widest relative inline-block">
                   <span className="invisible">{roomId}</span>
-                  <span className={`absolute inset-0 flex items-center ${codeVisible ? "text-[11px] sm:text-base lg:text-xl" : "text-sm sm:text-xl lg:text-3xl"}`}>
+                  <span className={`absolute inset-0 flex items-center ${codeVisible ? "text-[11px] sm:text-sm" : "text-sm sm:text-lg"}`}>
                     {codeVisible ? roomId : "•".repeat(roomId!.length)}
                   </span>
                 </span>
@@ -291,33 +292,32 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
                   title={codeVisible ? "Ocultar código da sala" : "Mostrar código da sala"}
                 >
                   {codeVisible ? (
-                    <EyeIcon className="w-4 h-4 sm:w-5 sm:h-5" />
+                    <EyeIcon className="w-4 h-4" />
                   ) : (
-                    <EyeSlashIcon className="w-4 h-4 sm:w-5 sm:h-5" />
+                    <EyeSlashIcon className="w-4 h-4" />
                   )}
                 </button>
                 <button
                   type="button"
                   onClick={handleCopyRoomUrl}
                   className={`
-                    flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-sm text-[10px] sm:text-xs font-montserrat font-bold uppercase tracking-wider
-                    transition-all duration-150 cursor-pointer ml-0.5 sm:ml-1
-                    ${
-                      copiedUrl
-                        ? "bg-valorant-green/20 text-valorant-green border border-valorant-green/50 shadow-[0_0_10px_rgba(30,255,60,0.3)]"
-                        : "bg-cyan-950/60 hover:bg-cyan-900/60 text-cyan-300 hover:text-white border border-cyan-400/40 hover:border-cyan-400 shadow-[0_0_8px_rgba(0,255,255,0.2)]"
+                    flex items-center gap-1 px-2 py-1 rounded-sm text-[10px] sm:text-xs font-montserrat font-bold uppercase tracking-wider
+                    transition-all duration-150 cursor-pointer ml-0.5
+                    ${copiedUrl
+                      ? "bg-valorant-green/20 text-valorant-green border border-valorant-green/50 shadow-[0_0_10px_rgba(30,255,60,0.3)]"
+                      : "bg-cyan-950/60 hover:bg-cyan-900/60 text-cyan-300 hover:text-white border border-cyan-400/40 hover:border-cyan-400 shadow-[0_0_8px_rgba(0,255,255,0.2)]"
                     }
                   `}
                   title="Copiar link da sala para enviar aos amigos"
                 >
                   {copiedUrl ? (
                     <>
-                      <CheckIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-valorant-green" />
+                      <CheckIcon className="w-3.5 h-3.5 text-valorant-green" />
                       <span className="hidden sm:inline">Copiado!</span>
                     </>
                   ) : (
                     <>
-                      <LinkIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                      <LinkIcon className="w-3.5 h-3.5" />
                       <span className="hidden sm:inline">Copiar link</span>
                       <span className="sm:hidden">Link</span>
                     </>
@@ -325,52 +325,51 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
                 </button>
               </div>
             </div>
-          ) : (
-            <Topbar title="Solo" />
-          )}
+          ) : null}
         </div>
 
-        {/* Mobile/Tablet Quick Panel Toggles */}
-        <div className="hidden sm:flex lg:hidden items-center justify-end gap-2">
-          {isMultiplayer && (
-            <button
-              type="button"
-              onClick={() => setMobilePlayersOpen(true)}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm bg-black/80 border border-white/20 hover:border-cyan-400/60 text-xs font-montserrat font-bold uppercase tracking-wider text-white/80 hover:text-white transition-colors cursor-pointer"
-            >
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  isPresenceConnected
+        <div className="flex items-center justify-end gap-2">
+          {/* Mobile/Tablet Quick Panel Toggles */}
+          <div className="hidden sm:flex lg:hidden items-center gap-2">
+            {isMultiplayer && (
+              <button
+                type="button"
+                onClick={() => setMobilePlayersOpen(true)}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm bg-black/80 border border-white/20 hover:border-cyan-400/60 text-xs font-montserrat font-bold uppercase tracking-wider text-white/80 hover:text-white transition-colors cursor-pointer"
+              >
+                <span
+                  className={`w-2 h-2 rounded-full ${isPresenceConnected
                     ? "bg-valorant-green shadow-[0_0_6px_rgba(30,255,60,0.8)]"
                     : "bg-red-500 animate-pulse"
-                }`}
-              />
-              <UsersIcon className="w-4 h-4 text-cyan-300" />
-              <span>{playerCount}</span>
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => setMobileHistoryOpen(true)}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm bg-black/80 border border-white/20 hover:border-cyan-400/60 text-xs font-montserrat font-bold uppercase tracking-wider text-white/80 hover:text-white transition-colors cursor-pointer"
-          >
-            <ClockIcon className="w-4 h-4 text-cyan-300" />
-            <span>Histórico</span>
-            {history.length > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">
-                {history.length}
-              </span>
+                    }`}
+                />
+                <UsersIcon className="w-4 h-4 text-cyan-300" />
+                <span>{playerCount}</span>
+              </button>
             )}
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => setMobileHistoryOpen(true)}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm bg-black/80 border border-white/20 hover:border-cyan-400/60 text-xs font-montserrat font-bold uppercase tracking-wider text-white/80 hover:text-white transition-colors cursor-pointer"
+            >
+              <ClockIcon className="w-4 h-4 text-cyan-300" />
+              <span>Histórico</span>
+              {history.length > 0 && (
+                <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">
+                  {history.length}
+                </span>
+              )}
+            </button>
+          </div>
 
-        <div className="hidden lg:block" />
+          {!isMultiplayer && <Topbar title="Solo" />}
+        </div>
       </header>
 
       {/* Desktop & Notebook (lg+): 3-column non-overlapping layout */}
-      <div className="hidden lg:flex flex-1 min-h-0 items-stretch gap-3 xl:gap-4 px-3 xl:px-4 pb-3 pt-1 relative z-10">
+      <div className="hidden lg:flex flex-1 min-h-0 relative px-3 xl:px-4 pb-2.5 pt-1 z-10">
         {/* Left Rail: Players + History */}
-        <aside className="w-48 xl:w-56 2xl:w-64 shrink-0 flex flex-col justify-between gap-2 min-h-0 z-20">
+        <aside className="absolute left-3 xl:left-4 top-1 bottom-2.5 w-44 xl:w-52 2xl:w-56 flex flex-col justify-between gap-2 min-h-0 z-20 pointer-events-none">
           {isMultiplayer ? (
             <PlayerList
               players={players}
@@ -380,7 +379,7 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
               hostName={players.find((p) => p.isHost)?.name}
               onTransferHost={isHost ? handleTransferHost : undefined}
               isConnected={isPresenceConnected}
-              className="max-h-[46%] min-h-0"
+              className="max-h-[46%] min-h-0 pointer-events-auto"
             />
           ) : (
             <div />
@@ -390,32 +389,45 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
             entries={history}
             visible={historyVisible}
             onToggleVisible={() => setHistoryVisible((v) => !v)}
-            className="max-h-[50%] min-h-0"
+            className="max-h-[50%] min-h-0 pointer-events-auto"
           />
         </aside>
 
         {/* Center Stage: Hero + Roulette Button + Agent Grid + Role Filter */}
-        <section className="flex-1 min-w-0 flex flex-col items-center justify-between gap-2 min-h-0 relative">
-          <div className="flex-1 min-h-0 w-full flex items-center justify-center relative overflow-hidden">
-            {randomAgent ? (
+        <section className="w-full flex-1 min-w-0 flex flex-col items-center justify-end gap-2 min-h-0 relative px-48 xl:px-56 2xl:px-64">
+          {/* Personagem em camada inferior — sobe sem clip no topo; pés atrás da lista */}
+          {randomAgent ? (
+            <div className="absolute inset-x-0 -top-8 bottom-0 z-0 flex items-start justify-center pointer-events-none">
               <AgentPortrait
+                agentId={randomAgent}
+                isSpinning={isSpinning}
                 getAgentData={getAgentData}
                 getAgentClass={getAgentClass}
               />
-            ) : (
+            </div>
+          ) : (
+            <div className="flex-1 w-full min-h-0 flex items-center justify-center">
               <RouletteMessage
                 randomAgent={randomAgent}
                 isMultiplayer={isMultiplayer}
                 isHost={isHost}
               />
-            )}
-          </div>
+            </div>
+          )}
 
-          <div className="shrink-0 w-full flex flex-col items-center gap-1.5 xl:gap-2.5 z-20">
+          <div className="relative z-20 shrink-0 w-full flex flex-col items-center gap-2 xl:gap-2.5">
             {rouletteButton}
 
             {agents && (
-              <>
+              <div className="w-full flex flex-col items-center gap-1.5">
+                <RoleFilter
+                  agents={agents}
+                  enabledAgents={enabledAgents}
+                  onRoleToggle={handleRoleToggle}
+                  canInteract={canAct}
+                  hasResult={!!randomAgent}
+                />
+
                 <CardAgents
                   agents={agents}
                   enabledAgents={enabledAgents}
@@ -425,33 +437,23 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
                   canInteract={canAct}
                   isSpinning={isSpinning}
                 />
-
-                <RoleFilter
-                  agents={agents}
-                  enabledAgents={enabledAgents}
-                  onRoleToggle={handleRoleToggle}
-                  canInteract={canAct}
-                  hasResult={!!randomAgent}
-                />
-              </>
+              </div>
             )}
           </div>
         </section>
 
         {/* Right Rail: Agent Overview */}
-        {randomAgent ? (
-          <aside className="w-64 xl:w-80 2xl:w-96 shrink-0 flex flex-col justify-start min-h-0 z-20">
+        {randomAgent && (
+          <aside className="absolute right-3 xl:right-4 top-1 bottom-2.5 w-72 xl:w-80 2xl:w-96 flex flex-col justify-start min-h-0 z-30 pointer-events-none">
             <AgentOverview
               getAgentData={getAgentData}
               getAgentClass={getAgentClass}
               abilities={abilities}
               descriptionAbility={descriptionAbility}
               setDescriptionAbility={setDescriptionAbility}
-              className="max-h-full"
+              className="max-h-full pointer-events-auto"
             />
           </aside>
-        ) : (
-          <div className="hidden 2xl:block 2xl:w-64 shrink-0" />
         )}
       </div>
 
@@ -466,11 +468,10 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
               className="flex-1 max-w-[180px] flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-sm bg-black/80 border border-white/20 hover:border-cyan-400/60 text-xs font-montserrat font-bold uppercase tracking-wider text-white/80 hover:text-white transition-colors cursor-pointer"
             >
               <span
-                className={`w-2 h-2 rounded-full ${
-                  isPresenceConnected
-                    ? "bg-valorant-green shadow-[0_0_6px_rgba(30,255,60,0.8)]"
-                    : "bg-red-500 animate-pulse"
-                }`}
+                className={`w-2 h-2 rounded-full ${isPresenceConnected
+                  ? "bg-valorant-green shadow-[0_0_6px_rgba(30,255,60,0.8)]"
+                  : "bg-red-500 animate-pulse"
+                  }`}
               />
               <UsersIcon className="w-4 h-4 text-cyan-300" />
               <span>Jogadores ({playerCount})</span>
@@ -491,10 +492,12 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
           </button>
         </div>
 
-        {/* Hero Stage */}
+        {/* Hero Stage — personagem maior, torso/cabeça em evidência */}
         {randomAgent ? (
-          <div className="w-full max-w-md h-56 sm:h-72 md:h-80 relative">
+          <div className="relative w-full max-w-md h-64 sm:h-80 md:h-96 overflow-hidden">
             <AgentPortrait
+              agentId={randomAgent}
+              isSpinning={isSpinning}
               getAgentData={getAgentData}
               getAgentClass={getAgentClass}
             />
@@ -508,13 +511,13 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
         )}
 
         {/* Spin Button */}
-        <div className="w-full flex justify-center">
+        <div className="relative z-20 w-full flex justify-center">
           {rouletteButton}
         </div>
 
         {/* Agent Details */}
         {randomAgent && (
-          <div className="w-full max-w-lg">
+          <div className="relative z-20 w-full max-w-xl">
             <AgentOverview
               getAgentData={getAgentData}
               getAgentClass={getAgentClass}
@@ -527,7 +530,7 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
 
         {/* Filters & Agent Grid */}
         {agents && (
-          <div className="w-full max-w-2xl flex flex-col items-center gap-2.5">
+          <div className="relative z-20 w-full max-w-2xl flex flex-col items-center gap-2 sm:gap-2.5">
             <RoleFilter
               agents={agents}
               enabledAgents={enabledAgents}

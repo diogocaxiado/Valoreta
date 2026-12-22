@@ -89,3 +89,39 @@
     transform: translateY(0);
   }
 }
+
+@keyframes agent-reveal-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 38px, 0) scale(0.94);
+    filter: brightness(1.25);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes agent-idle-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+.animate-agent-reveal {
+  animation:
+    agent-reveal-in 580ms cubic-bezier(0.16, 1, 0.3, 1) both,
+    agent-idle-float 4.5s ease-in-out 580ms infinite;
+  will-change: transform, opacity, filter;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-agent-reveal {
+    animation: none;
+  }
+}
