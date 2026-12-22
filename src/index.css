@@ -120,8 +120,43 @@
   will-change: transform, opacity, filter;
 }
 
+@keyframes card-winner-pop {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.92);
+    box-shadow: 0 0 0 rgba(30, 255, 60, 0);
+  }
+  60% {
+    transform: translate3d(0, -3px, 0) scale(1.12);
+    box-shadow: 0 0 22px rgba(30, 255, 60, 0.7);
+  }
+  100% {
+    transform: translate3d(0, -2px, 0) scale(1.05);
+    box-shadow: 0 0 14px rgba(30, 255, 60, 0.45);
+  }
+}
+
+@keyframes card-winner-pulse {
+  0%,
+  100% {
+    transform: translate3d(0, -2px, 0) scale(1.05);
+    box-shadow: 0 0 14px rgba(30, 255, 60, 0.45);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0) scale(1.08);
+    box-shadow: 0 0 22px rgba(30, 255, 60, 0.7);
+  }
+}
+
+.animate-card-winner {
+  animation:
+    card-winner-pop 420ms cubic-bezier(0.16, 1, 0.3, 1) both,
+    card-winner-pulse 2.2s ease-in-out 420ms infinite;
+  will-change: transform, box-shadow;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-agent-reveal {
+  .animate-agent-reveal,
+  .animate-card-winner {
     animation: none;
   }
 }

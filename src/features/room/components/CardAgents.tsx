@@ -54,12 +54,15 @@ export function CardAgents({
         {agents.map((agent) => {
           const enabled = isAgentEnabled(agent);
           const isWinner = randomAgent === agent.uuid;
+          const isLockedWinner = isWinner && !isSpinning;
 
           const baseSizing = "w-[18%] min-w-[44px] max-w-[56px] sm:w-12 sm:min-w-0 sm:max-w-none md:w-12 lg:w-[52px] xl:w-[60px] 2xl:w-[68px] p-0.5 sm:p-1";
 
           let agentSelected =
             isWinner
-              ? `${baseSizing} opacity-100 transition-opacity duration-300 ease-in-out border-2 border-valorant-green bg-white/10 shadow-[0_0_12px_rgba(30,255,60,0.4)] cursor-pointer hover:scale-105 hover:transition-all hover:ease-in-out hover:duration-75`
+              ? isLockedWinner
+                ? `${baseSizing} z-20 opacity-100 border-2 border-valorant-green bg-white/15 animate-card-winner cursor-pointer`
+                : `${baseSizing} opacity-100 border-2 border-valorant-green bg-white/10 shadow-[0_0_12px_rgba(30,255,60,0.4)]`
               : `${baseSizing} opacity-50 transition-all duration-300 ease-in-out border-2 border-white/30 bg-white/10`;
 
           if (!randomAgent) {
@@ -78,7 +81,13 @@ export function CardAgents({
               key={agent.uuid}
               className={`${agentSelected} relative select-none`}
               onClick={() => handleChoiceAgent(agent)}
-              title={!canInteract ? "Apenas o Host pode gerenciar os agentes" : undefined}
+              title={
+                !canInteract
+                  ? "Apenas o Host pode gerenciar os agentes"
+                  : isLockedWinner
+                  ? "Clique para desmarcar e liberar os filtros"
+                  : undefined
+              }
             >
               {!enabled && !isWinner && (
                 <XMarkIcon className="absolute top-0.5 left-0.5 w-3.5 h-3.5 sm:w-4 sm:h-4 text-red-500" />
