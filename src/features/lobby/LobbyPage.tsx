@@ -1,5 +1,10 @@
 import { useState, useId } from "react"
 import { useNavigate } from "react-router-dom"
+import {
+  FunnelIcon,
+  SparklesIcon,
+  UserGroupIcon,
+} from "@heroicons/react/24/solid"
 import { Background } from "../../common/components/Background/Background"
 import { Topbar } from "../../common/components/Topbar/Topbar"
 import { Button } from "../../common/components/ui/button"
@@ -10,6 +15,24 @@ import { PasswordModal } from "./components/PasswordModal"
 import { useRoomAccess } from "../../hooks/useRoomAccess"
 import { getPlayerName } from "../../services/playerSession"
 import BgScreen from "../../assets/video/Valorant.mp4"
+
+const HIGHLIGHTS = [
+  {
+    icon: FunnelIcon,
+    title: "Filtro por função",
+    description: "Filtre Duelista, Iniciador, Sentinela ou Controlador.",
+  },
+  {
+    icon: UserGroupIcon,
+    title: "Salas em tempo real",
+    description: "Sorteie junto com seu squad por código ou link.",
+  },
+  {
+    icon: SparklesIcon,
+    title: "Habilidades e histórico",
+    description: "Confira as skills do agente e os últimos sorteios.",
+  },
+] as const
 
 export function LobbyPage() {
   const navigate = useNavigate()
@@ -67,87 +90,145 @@ export function LobbyPage() {
   return (
     <main className="relative w-full min-h-[100dvh] overflow-x-hidden overflow-y-auto flex flex-col justify-between">
       <Background type="video" src={BgScreen} />
+      <div className="fixed inset-0 z-0 pointer-events-none bg-gradient-to-br from-black/85 via-black/60 to-black/80" />
 
-      <div className="relative z-10 flex flex-col-reverse md:flex-row md:justify-between md:items-center w-full">
-        <div className="pt-3 pb-1 md:py-4 px-4 sm:px-8 text-center md:text-left">
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-display z-10 text-neon-blue font-valorant">
-            vAloreta
-          </h1>
-        </div>
+      <header className="relative z-20 w-full flex justify-center shrink-0">
+        <Topbar title="Lobby" />
+      </header>
 
-        <div className="md:absolute md:top-0 md:left-1/2 md:-translate-x-1/2 z-20 flex justify-center">
-          <Topbar title="Lobby" />
-        </div>
-      </div>
-
-      <div className="flex-1 flex flex-col justify-center items-center lg:items-end p-4 sm:p-6 lg:p-8 relative z-10">
-        <div
-          className="
-            flex flex-col gap-3 sm:gap-5 lg:gap-6
-            border border-cyan-400 rounded-br-2xl p-4 sm:p-6 lg:p-8
-            bg-gradient-to-b from-cyan-800/30 to-transparent
-            shadow-[0_0_15px_rgba(0,255,255,0.7)]
-            backdrop-blur-sm
-            max-w-md w-full
-          "
-        >
-          <LobbyButton
-            onClick={handleSoloDraw}
-            icon="solo"
-            title="Sorteio solo"
-            description="Rápido e local"
-          />
-
-          <LobbyButton
-            onClick={handleOpenCreateModal}
-            icon="group"
-            title="Salas multiplayer"
-            description="Crie ou encontre salas online"
-          />
-
-          <div className="border-t border-cyan-400/30 pt-3 sm:pt-4">
-            <p className="text-xs sm:text-sm text-cyan-300 uppercase tracking-wider mb-2 text-center">
-              Ou entre em uma sala existente
-            </p>
-
-            <div className="flex gap-2">
-              <Input
-                placeholder="Código da sala"
-                value={roomCode}
-                onChange={(e) => setRoomCode(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") handleRoomCodeSubmit()
-                }}
-                disabled={loading}
-                className="bg-black/50 border-cyan-400/50 text-cyan-300 placeholder:text-cyan-700 text-sm"
-              />
-              <Button
-                variant="secondary"
-                size="default"
-                onClick={handleRoomCodeSubmit}
-                disabled={!roomCode.trim() || loading}
-                loading={step.phase === "checking_room"}
-                className="whitespace-nowrap text-xs sm:text-sm"
-              >
-                Entrar
-              </Button>
+      <section className="relative z-10 flex-1 flex items-center w-full px-4 sm:px-6 lg:px-10 py-6 lg:py-8">
+        <div className="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[1.15fr_minmax(380px,450px)] gap-6 lg:gap-12 xl:gap-16 items-center">
+          {/* Hero — proposta do Valoreta */}
+          <div className="flex flex-col items-center lg:items-start text-center lg:text-left gap-3 sm:gap-4 animate-lobby-fade-up">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-sm bg-black/70 border border-white/15 backdrop-blur-sm">
+              <span className="w-2 h-2 rounded-full bg-valorant-red animate-pulse shadow-[0_0_8px_rgba(255,70,84,0.9)]" />
+              <span className="text-[10px] sm:text-xs font-montserrat font-bold uppercase tracking-widest text-white/80">
+                Roleta de Agentes • Valorant
+              </span>
             </div>
 
-            {validationError && (
-              <div className="mt-3 p-2.5 sm:p-3 rounded-sm bg-destructive/20 border border-destructive/50 max-w-sm">
-                <p className="text-xs sm:text-sm text-destructive-foreground font-prompt leading-relaxed">
-                  {validationError.message}
-                </p>
-                {validationError.code === "ROOM_FULL" && "current" in validationError && (
-                  <p className="text-[10px] sm:text-xs text-muted-foreground font-prompt mt-1">
-                    {validationError.current}/{validationError.max} jogadores
+            <h1 className="text-4xl sm:text-5xl md:text-6xl xl:text-7xl font-valorant text-valorant-red tracking-wider drop-shadow-[0_6px_24px_rgba(255,70,84,0.35)]">
+              vAloreta
+            </h1>
+
+            <h2 className="text-xl sm:text-2xl md:text-3xl xl:text-4xl font-montserrat font-extrabold uppercase tracking-wide leading-tight text-white max-w-xl">
+              Deixe a roleta escolher seu{" "}
+              <span className="text-valorant-cyan">próximo agente</span>.
+            </h2>
+
+            <p className="text-xs sm:text-sm md:text-base text-white/75 font-prompt max-w-lg leading-relaxed">
+              Chega de perder tempo na seleção. Filtre por função ou agentes
+              disponíveis e sorteie em segundos — sozinho ou em salas
+              multiplayer sincronizadas com seus amigos.
+            </p>
+
+            <div className="hidden sm:grid grid-cols-3 items-stretch gap-2.5 lg:gap-3 w-full max-w-xl pt-2">
+              {HIGHLIGHTS.map(({ icon: Icon, title, description }) => (
+                <div
+                  key={title}
+                  className="flex flex-col h-full p-3.5 rounded-sm bg-black/60 border border-white/10 backdrop-blur-sm text-left"
+                >
+                  <div className="flex items-center gap-2 min-h-[2.25rem] mb-1.5 text-valorant-cyan">
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <strong className="text-[11px] font-montserrat font-bold uppercase tracking-wider leading-tight text-white">
+                      {title}
+                    </strong>
+                  </div>
+                  <p className="flex-1 text-[11px] text-white/65 font-prompt leading-relaxed">
+                    {description}
                   </p>
-                )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Painel de ação */}
+          <div className="w-full max-w-md mx-auto lg:max-w-none animate-lobby-fade-up-delay">
+            <div className="relative rounded-sm border border-white/15 bg-black/75 backdrop-blur-md shadow-[0_20px_60px_rgba(0,0,0,0.65)] overflow-hidden">
+              <div className="h-1 w-full bg-gradient-to-r from-valorant-red via-valorant-cyan to-transparent" />
+
+              <div className="flex flex-col gap-3 sm:gap-4 p-4 sm:p-6">
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-[10px] sm:text-xs font-montserrat font-bold uppercase tracking-widest text-valorant-cyan">
+                    Iniciar sessão
+                  </span>
+                  <h3 className="text-base sm:text-lg font-montserrat font-bold uppercase tracking-wider text-white">
+                    Escolha como jogar
+                  </h3>
+                </div>
+
+                <div className="flex flex-col gap-2.5 sm:gap-3">
+                  <LobbyButton
+                    onClick={handleSoloDraw}
+                    icon="solo"
+                    accent="red"
+                    badge="Rápido"
+                    title="Sorteio solo"
+                    description="Rápido, local e sem precisar criar sala"
+                  />
+
+                  <LobbyButton
+                    onClick={handleOpenCreateModal}
+                    icon="group"
+                    accent="cyan"
+                    badge="Online"
+                    title="Salas multiplayer"
+                    description="Crie ou entre em uma sala com seu grupo"
+                  />
+                </div>
+
+                <div className="border-t border-white/10 pt-3 sm:pt-4">
+                  <p className="text-[11px] sm:text-xs text-white/60 font-montserrat font-bold uppercase tracking-wider mb-2">
+                    Entrar com código da sala
+                  </p>
+
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder="Ex: A1B2C3"
+                      value={roomCode}
+                      onChange={(e) => setRoomCode(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") handleRoomCodeSubmit()
+                      }}
+                      disabled={loading}
+                      className="bg-black/60 border-white/20 focus-visible:border-cyan-400 text-cyan-300 placeholder:text-white/30 text-sm uppercase tracking-wider"
+                    />
+                    <Button
+                      variant="secondary"
+                      size="default"
+                      onClick={handleRoomCodeSubmit}
+                      disabled={!roomCode.trim() || loading}
+                      loading={step.phase === "checking_room"}
+                      className="whitespace-nowrap text-xs sm:text-sm"
+                    >
+                      Entrar
+                    </Button>
+                  </div>
+
+                  {validationError && (
+                    <div className="mt-3 p-2.5 sm:p-3 rounded-sm bg-destructive/20 border border-destructive/50">
+                      <p className="text-xs sm:text-sm text-destructive-foreground font-prompt leading-relaxed">
+                        {validationError.message}
+                      </p>
+                      {validationError.code === "ROOM_FULL" && "current" in validationError && (
+                        <p className="text-[10px] sm:text-xs text-muted-foreground font-prompt mt-1">
+                          {validationError.current}/{validationError.max} jogadores
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
-            )}
+            </div>
           </div>
         </div>
-      </div>
+      </section>
+
+      <footer className="relative z-10 w-full px-4 py-2.5 text-center shrink-0">
+        <p className="text-[10px] sm:text-xs text-white/40 font-prompt">
+          Valoreta • Projeto feito por fã — não afiliado à Riot Games
+        </p>
+      </footer>
 
       <CreateRoomModal
         open={createModalOpen}
