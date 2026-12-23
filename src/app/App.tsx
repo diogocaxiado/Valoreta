@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AppRoutes } from "./routes";
 import { ErrorBoundary } from "../common/components/ErrorBoundary/ErrorBoundary";
 import { Toaster } from "../common/components/ui/sonner";
+import { ThemeProvider } from "../theme/ThemeProvider";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -17,12 +18,14 @@ const queryClient = new QueryClient({
 export function App() {
   return (
     <ErrorBoundary>
-      <BrowserRouter>
-        <QueryClientProvider client={queryClient}>
-          <AppRoutes />
-          <Toaster position="top-right" richColors closeButton />
-        </QueryClientProvider>
-      </BrowserRouter>
+      <ThemeProvider>
+        <BrowserRouter>
+          <QueryClientProvider client={queryClient}>
+            <AppRoutes />
+            <Toaster position="top-right" richColors closeButton />
+          </QueryClientProvider>
+        </BrowserRouter>
+      </ThemeProvider>
     </ErrorBoundary>
   );
 }

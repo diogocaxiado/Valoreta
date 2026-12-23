@@ -9,6 +9,7 @@ import { getPlayerId } from "../../services/playerSession";
 
 import { Background } from "../../common/components/Background/Background";
 import { Topbar } from "../../common/components/Topbar/Topbar";
+import { ThemeSwitcher } from "../../common/components/ThemeSwitcher/ThemeSwitcher";
 import { Button } from "../../common/components/Button/Button";
 import { Button as ShadcnButton } from "../../common/components/ui/button";
 import {
@@ -301,6 +302,8 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
             </button>
           </div>
 
+          <ThemeSwitcher />
+
           {isMultiplayer ? (
             <Topbar title="Sala:">
               <span className="text-[11px] sm:text-xs md:text-sm text-valorant-cyan font-montserrat font-bold uppercase tracking-widest relative inline-block">
@@ -358,6 +361,8 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
       <div className="hidden lg:flex flex-1 min-h-0 relative px-3 xl:px-4 pb-2.5 pt-1 z-10">
         {/* Left Rail: Players + History */}
         <aside className="absolute left-3 xl:left-4 top-1 bottom-2.5 w-44 xl:w-52 2xl:w-56 flex flex-col justify-between gap-2 min-h-0 z-20 pointer-events-none">
+          <ThemeSwitcher />
+
           {isMultiplayer ? (
             <PlayerList
               players={players}
