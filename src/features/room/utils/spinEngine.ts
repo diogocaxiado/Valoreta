@@ -1,14 +1,14 @@
 import { IAgent } from "../../../types";
 
-export interface SpinCallbacks {
-  onTick: (agent: IAgent) => void;
-  onComplete: (agent: IAgent) => void;
+export interface SpinCallbacks<T = IAgent> {
+  onTick: (item: T) => void;
+  onComplete: (item: T) => void;
 }
 
-export function createSpinAnimation(
-  agents: IAgent[],
-  callbacks: SpinCallbacks,
-  winner?: IAgent
+export function createSpinAnimation<T = IAgent>(
+  items: T[],
+  callbacks: SpinCallbacks<T>,
+  winner?: T
 ): { cancel: () => void } {
   let timeoutId: ReturnType<typeof setTimeout> | null = null;
   let intervalId: ReturnType<typeof setInterval> | null = null;
@@ -20,8 +20,8 @@ export function createSpinAnimation(
   function start() {
     intervalId = setInterval(() => {
       if (!cancelled) {
-        const randomIndex = Math.floor(Math.random() * agents.length);
-        callbacks.onTick(agents[randomIndex]);
+        const randomIndex = Math.floor(Math.random() * items.length);
+        callbacks.onTick(items[randomIndex]);
       }
     }, SPIN_INTERVAL);
 
@@ -31,8 +31,8 @@ export function createSpinAnimation(
         if (winner) {
           callbacks.onComplete(winner);
         } else {
-          const finalIndex = Math.floor(Math.random() * agents.length);
-          callbacks.onComplete(agents[finalIndex]);
+          const finalIndex = Math.floor(Math.random() * items.length);
+          callbacks.onComplete(items[finalIndex]);
         }
       }
     }, SPIN_DURATION);

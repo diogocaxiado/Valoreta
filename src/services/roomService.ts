@@ -2,6 +2,7 @@ import { ref, set, update, onValue, get, child, remove, runTransaction, query, o
 import { db } from "../infra/firebase/config";
 
 export interface RoomState {
+  rouletteTab?: "agents" | "weapons";
   agentUuid?: string;
   agentAbilities?: Array<{
     slot: string;
@@ -16,6 +17,13 @@ export interface RoomState {
   rollStartedAt?: number;
   rollInitiatedBy?: string;
   rollId?: string;
+  weaponUuid?: string;
+  enabledWeapons?: string[];
+  weaponRolling?: boolean;
+  weaponRollWinner?: string;
+  weaponRollStartedAt?: number;
+  weaponRollInitiatedBy?: string;
+  weaponRollId?: string;
 }
 
 export interface RoomHistoryEntry {

@@ -119,12 +119,12 @@ export function LobbyPage() {
 
             <h2 className="text-xl sm:text-2xl md:text-3xl xl:text-4xl font-montserrat font-extrabold uppercase tracking-wide leading-tight text-white max-w-xl">
               Deixe a roleta escolher seu{" "}
-              <span className="text-valorant-cyan">próximo agente</span>.
+              <span className="text-valorant-cyan">próximo agente ou arma</span>.
             </h2>
 
             <p className="text-xs sm:text-sm md:text-base text-white/75 font-prompt max-w-lg leading-relaxed">
-              Chega de perder tempo na seleção. Filtre por função ou agentes
-              disponíveis e sorteie em segundos — sozinho ou em salas
+              Chega de perder tempo na seleção. Filtre por função, armas ou
+              agentes disponíveis e sorteie em segundos — sozinho ou em salas
               multiplayer sincronizadas com seus amigos.
             </p>
 
