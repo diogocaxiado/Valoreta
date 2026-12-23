@@ -3,10 +3,16 @@ import { useQuery } from "@tanstack/react-query";
 import { IWeapon } from "../../../types";
 import { fetchWeapons } from "../../../infra/valorant/valorantService";
 import { createSpinAnimation } from "../utils/spinEngine";
-import { RoomState } from "../../../services/roomService";
+import {
+  RoomState,
+  RoomHistoryEntry,
+  recordRoomWeaponHistory,
+} from "../../../services/roomService";
+import { recordSoloWeaponHistory } from "../../../services/soloHistory";
 
 interface UseWeaponRouletteOptions {
   mode: "solo" | "multiplayer";
+  roomId?: string;
   roomState?: RoomState | null;
   syncToRoom?: (data: Partial<RoomState>) => void;
   playerId?: string;
@@ -17,6 +23,7 @@ const ROLL_DURATION = 2000;
 
 export function useWeaponRoulette({
   mode,
+  roomId,
   roomState,
   syncToRoom,
   playerId,
@@ -47,6 +54,55 @@ export function useWeaponRoulette({
 
   const spinRef = useRef<{ cancel: () => void } | null>(null);
 
+  const recordWeaponRoll = useCallback(
+    (
+      winner: IWeapon,
+      rollState: Pick<
+        RoomState,
+        "weaponRollId" | "weaponRollStartedAt" | "weaponRollInitiatedBy"
+      >
+    ) => {
+      if (!isMultiplayer || !roomId) return;
+      if (
+        !rollState.weaponRollInitiatedBy ||
+        rollState.weaponRollInitiatedBy !== playerId
+      ) {
+        return;
+      }
+
+      const historyId =
+        rollState.weaponRollId ||
+        `legacy_weapon_${rollState.weaponRollStartedAt ?? Date.now()}_${rollState.weaponRollInitiatedBy}`;
+
+      const entry: RoomHistoryEntry = {
+        historyId,
+        agentUuid: winner.uuid,
+        agentName: winner.displayName,
+        agentIcon: winner.displayIcon,
+        rolledAt: (rollState.weaponRollStartedAt ?? Date.now()) + ROLL_DURATION,
+        rolledBy: rollState.weaponRollInitiatedBy,
+      };
+
+      recordRoomWeaponHistory(roomId, entry).catch((err) => {
+        console.error("Falha ao salvar histórico do sorteio de arma", err);
+      });
+    },
+    [isMultiplayer, roomId, playerId]
+  );
+
+  const recordSoloWeaponRoll = useCallback((winner: IWeapon) => {
+    const entry: RoomHistoryEntry = {
+      historyId: `solo_weapon_${crypto.randomUUID()}`,
+      agentUuid: winner.uuid,
+      agentName: winner.displayName,
+      agentIcon: winner.displayIcon,
+      rolledAt: Date.now(),
+      rolledBy: "solo",
+    };
+
+    recordSoloWeaponHistory(entry);
+  }, []);
+
   useEffect(() => {
     if (weapons) {
       setEnabledWeapons(weapons);
@@ -56,7 +112,9 @@ export function useWeaponRoulette({
   useEffect(() => {
     if (!isMultiplayer || !roomState) return;
 
-    setRandomWeapon(roomState.weaponUuid ?? "");
+    if (!roomState.weaponRolling) {
+      setRandomWeapon(roomState.weaponUuid ?? "");
+    }
     if (roomState.enabledWeapons && weapons) {
       const filtered = weapons.filter((w) =>
         roomState.enabledWeapons!.includes(w.uuid)
@@ -98,7 +156,8 @@ export function useWeaponRoulette({
     if (remaining <= 100) {
       setRandomWeapon(rollWinner);
       if (roomState.weaponRollInitiatedBy === playerId) {
-        syncToRoom!({ weaponRolling: false });
+        syncToRoom!({ weaponRolling: false, weaponUuid: rollWinner });
+        recordWeaponRoll(winnerWeapon, roomState);
       }
       setIsSpinning(false);
       return;
@@ -114,7 +173,8 @@ export function useWeaponRoulette({
         onComplete: () => {
           setRandomWeapon(rollWinner);
           if (roomState.weaponRollInitiatedBy === playerId) {
-            syncToRoom!({ weaponRolling: false });
+            syncToRoom!({ weaponRolling: false, weaponUuid: rollWinner });
+            recordWeaponRoll(winnerWeapon, roomState);
           }
           setIsSpinning(false);
         },
@@ -133,6 +193,7 @@ export function useWeaponRoulette({
     syncToRoom,
     playerId,
     enabledWeapons,
+    recordWeaponRoll,
   ]);
 
   const handleSpin = useCallback(() => {
@@ -149,7 +210,6 @@ export function useWeaponRoulette({
         weaponRollWinner: winner.uuid,
         weaponRollStartedAt: Date.now(),
         weaponRollInitiatedBy: playerId,
-        weaponUuid: winner.uuid,
       });
 
       return;
@@ -163,6 +223,7 @@ export function useWeaponRoulette({
       },
       onComplete: (weapon) => {
         setRandomWeapon(weapon.uuid);
+        recordSoloWeaponRoll(weapon);
         setIsSpinning(false);
       },
     });
@@ -176,13 +237,17 @@ export function useWeaponRoulette({
     roomState?.weaponRolling,
     syncToRoom,
     playerId,
+    recordSoloWeaponRoll,
   ]);
 
   const syncEnabled = useCallback(
     (updated: IWeapon[]) => {
       setEnabledWeapons(updated);
       if (isMultiplayer) {
-        syncToRoom!({ enabledWeapons: updated.map((w) => w.uuid) });
+        syncToRoom!({
+          enabledWeapons:
+            updated.length > 0 ? updated.map((w) => w.uuid) : ["__NONE__"],
+        });
       }
     },
     [isMultiplayer, syncToRoom]
@@ -241,6 +306,27 @@ export function useWeaponRoulette({
     }
   }, [isMultiplayer, canAct, syncToRoom]);
 
+  const handleApplyPreset = useCallback(
+    (categories: string[] | null) => {
+      if (isMultiplayer && !canAct) return;
+      if (randomWeapon) return;
+      if (!weapons) return;
+
+      if (categories === null) {
+        syncEnabled(weapons);
+        return;
+      }
+
+      const target = weapons.filter((w) => categories.includes(w.category));
+      const isAlreadyExact =
+        enabledWeapons.length === target.length &&
+        target.every((tw) => enabledWeapons.some((ew) => ew.uuid === tw.uuid));
+
+      syncEnabled(isAlreadyExact ? weapons : target);
+    },
+    [weapons, enabledWeapons, isMultiplayer, canAct, randomWeapon, syncEnabled]
+  );
+
   return {
     state: {
       weapons,
@@ -257,6 +343,7 @@ export function useWeaponRoulette({
       handleToggleWeapon,
       handleToggleCategory,
       handleClearWeapon,
+      handleApplyPreset,
     },
   };
 }

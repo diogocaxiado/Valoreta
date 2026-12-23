@@ -29,6 +29,7 @@ import { CardAgents } from "./components/CardAgents";
 import { RoleFilter } from "./components/RoleFilter";
 import { WeaponSpotlight } from "./components/WeaponSpotlight";
 import { WeaponBuyMenu } from "./components/WeaponBuyMenu";
+import { WeaponPresetFilter } from "./components/WeaponPresetFilter";
 import { PlayerList } from "./components/PlayerList";
 import { HistoryPanel } from "./components/HistoryPanel";
 import { RoomAccessGate } from "./components/RoomAccessGate";
@@ -80,7 +81,11 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
   const { players, playerCount, isConnected: isPresenceConnected, currentPlayer } =
     useRoomPresence(isMultiplayer ? roomId : undefined, isMultiplayer ? playerId : undefined);
 
-  const { history } = useRoomHistory(isMultiplayer ? roomId : undefined);
+  const { history } = useRoomHistory(isMultiplayer ? roomId : undefined, "agents");
+  const { history: weaponHistory } = useRoomHistory(
+    isMultiplayer ? roomId : undefined,
+    "weapons"
+  );
 
   const [historyVisible, setHistoryVisible] = useState(true);
 
@@ -185,6 +190,7 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
 
   const { state: weaponState, actions: weaponActions } = useWeaponRoulette({
     mode,
+    roomId: isMultiplayer ? roomId : undefined,
     roomState,
     syncToRoom: isMultiplayer ? syncToRoom : undefined,
     playerId: isMultiplayer ? playerId : undefined,
@@ -192,6 +198,11 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
   });
 
   const [rouletteTab, setRouletteTab] = useState<"agents" | "weapons">("agents");
+  const activeHistory = rouletteTab === "agents" ? history : weaponHistory;
+  const activeHistoryTitle =
+    rouletteTab === "agents" ? "Histórico" : "Histórico de Armas";
+  const weaponIconClassName =
+    rouletteTab === "weapons" ? "w-11 h-7 sm:w-12 sm:h-8" : undefined;
 
   useEffect(() => {
     if (isMultiplayer && roomState?.rouletteTab) {
@@ -236,6 +247,7 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
     handleToggleWeapon,
     handleToggleCategory,
     handleClearWeapon,
+    handleApplyPreset,
   } = weaponActions;
 
   function handleTabChange(nextTab: "agents" | "weapons") {
@@ -400,21 +412,19 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
                 <span>{playerCount}</span>
               </button>
             )}
-            {rouletteTab === "agents" && (
-              <button
-                type="button"
-                onClick={() => setMobileHistoryOpen(true)}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm bg-black/80 border border-white/20 hover:border-cyan-400/60 text-xs font-montserrat font-bold uppercase tracking-wider text-white/80 hover:text-white transition-colors cursor-pointer"
-              >
-                <ClockIcon className="w-4 h-4 text-cyan-300" />
-                <span>Histórico</span>
-                {history.length > 0 && (
-                  <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">
-                    {history.length}
-                  </span>
-                )}
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => setMobileHistoryOpen(true)}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm bg-black/80 border border-white/20 hover:border-cyan-400/60 text-xs font-montserrat font-bold uppercase tracking-wider text-white/80 hover:text-white transition-colors cursor-pointer"
+            >
+              <ClockIcon className="w-4 h-4 text-cyan-300" />
+              <span>Histórico</span>
+              {activeHistory.length > 0 && (
+                <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">
+                  {activeHistory.length}
+                </span>
+              )}
+            </button>
           </div>
 
           <ThemeSwitcher />
@@ -491,21 +501,21 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
             <div />
           )}
 
-          {rouletteTab === "agents" && (
-            <HistoryPanel
-              entries={history}
-              visible={historyVisible}
-              onToggleVisible={() => setHistoryVisible((v) => !v)}
-              className="max-h-[50%] min-h-0 pointer-events-auto"
-            />
-          )}
+          <HistoryPanel
+            entries={activeHistory}
+            visible={historyVisible}
+            onToggleVisible={() => setHistoryVisible((v) => !v)}
+            title={activeHistoryTitle}
+            iconClassName={weaponIconClassName}
+            className="max-h-[50%] min-h-0 pointer-events-auto"
+          />
         </aside>
 
         {/* Center Stage: Hero + Roulette Button + Agent Grid / Weapon Buy Menu */}
         <section
-          className={`w-full flex-1 min-w-0 flex flex-col items-center gap-2 min-h-0 relative ${rouletteTab === "weapons"
-            ? `justify-center overflow-y-auto py-2 ${isMultiplayer ? "pl-48 xl:pl-56 2xl:pl-64 pr-4" : "px-4 xl:px-8"}`
-            : "justify-end px-48 xl:px-56 2xl:px-64"
+          className={`w-full flex-1 min-w-0 flex flex-col items-center gap-2 min-h-0 relative px-48 xl:px-56 2xl:px-64 ${rouletteTab === "weapons"
+            ? "justify-center overflow-y-auto py-2"
+            : "justify-end"
             }`}
         >
           {rouletteTab === "agents" ? (
@@ -568,21 +578,33 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
                 isSpinning={isWeaponSpinning}
                 enabledCount={enabledWeapons.length}
                 totalCount={weapons?.length ?? 0}
+                isMultiplayer={isMultiplayer}
+                isHost={isHost}
               />
 
               {weaponRouletteButton}
 
               {weapons && (
-                <WeaponBuyMenu
-                  weapons={weapons}
-                  enabledWeapons={enabledWeapons}
-                  randomWeapon={randomWeapon}
-                  onToggleWeapon={handleToggleWeapon}
-                  onToggleCategory={handleToggleCategory}
-                  onClearWeapon={handleClearWeapon}
-                  canInteract={canAct}
-                  isSpinning={isWeaponSpinning}
-                />
+                <>
+                  <WeaponPresetFilter
+                    weapons={weapons}
+                    enabledWeapons={enabledWeapons}
+                    onApplyPreset={handleApplyPreset}
+                    canInteract={canAct}
+                    hasResult={!!randomWeapon}
+                  />
+
+                  <WeaponBuyMenu
+                    weapons={weapons}
+                    enabledWeapons={enabledWeapons}
+                    randomWeapon={randomWeapon}
+                    onToggleWeapon={handleToggleWeapon}
+                    onToggleCategory={handleToggleCategory}
+                    onClearWeapon={handleClearWeapon}
+                    canInteract={canAct}
+                    isSpinning={isWeaponSpinning}
+                  />
+                </>
               )}
 
               <RouletteTip
@@ -629,21 +651,19 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
               <span>Jogadores ({playerCount})</span>
             </button>
           )}
-          {rouletteTab === "agents" && (
-            <button
-              type="button"
-              onClick={() => setMobileHistoryOpen(true)}
-              className="flex-1 max-w-[180px] flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-sm bg-black/80 border border-white/20 hover:border-cyan-400/60 text-xs font-montserrat font-bold uppercase tracking-wider text-white/80 hover:text-white transition-colors cursor-pointer"
-            >
-              <ClockIcon className="w-4 h-4 text-cyan-300" />
-              <span>Histórico</span>
-              {history.length > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">
-                  {history.length}
-                </span>
-              )}
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setMobileHistoryOpen(true)}
+            className="flex-1 max-w-[180px] flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-sm bg-black/80 border border-white/20 hover:border-cyan-400/60 text-xs font-montserrat font-bold uppercase tracking-wider text-white/80 hover:text-white transition-colors cursor-pointer"
+          >
+            <ClockIcon className="w-4 h-4 text-cyan-300" />
+            <span>Histórico</span>
+            {activeHistory.length > 0 && (
+              <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">
+                {activeHistory.length}
+              </span>
+            )}
+          </button>
         </div>
 
         {rouletteTab === "agents" ? (
@@ -719,6 +739,8 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
               isSpinning={isWeaponSpinning}
               enabledCount={enabledWeapons.length}
               totalCount={weapons?.length ?? 0}
+              isMultiplayer={isMultiplayer}
+              isHost={isHost}
             />
 
             <div className="w-full flex justify-center">
@@ -726,16 +748,26 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
             </div>
 
             {weapons && (
-              <WeaponBuyMenu
-                weapons={weapons}
-                enabledWeapons={enabledWeapons}
-                randomWeapon={randomWeapon}
-                onToggleWeapon={handleToggleWeapon}
-                onToggleCategory={handleToggleCategory}
-                onClearWeapon={handleClearWeapon}
-                canInteract={canAct}
-                isSpinning={isWeaponSpinning}
-              />
+              <>
+                <WeaponPresetFilter
+                  weapons={weapons}
+                  enabledWeapons={enabledWeapons}
+                  onApplyPreset={handleApplyPreset}
+                  canInteract={canAct}
+                  hasResult={!!randomWeapon}
+                />
+
+                <WeaponBuyMenu
+                  weapons={weapons}
+                  enabledWeapons={enabledWeapons}
+                  randomWeapon={randomWeapon}
+                  onToggleWeapon={handleToggleWeapon}
+                  onToggleCategory={handleToggleCategory}
+                  onClearWeapon={handleClearWeapon}
+                  canInteract={canAct}
+                  isSpinning={isWeaponSpinning}
+                />
+              </>
             )}
 
             <RouletteTip
@@ -772,22 +804,28 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
       )}
 
       {/* Mobile History Drawer Modal */}
-        <Dialog open={mobileHistoryOpen && rouletteTab === "agents"} onOpenChange={setMobileHistoryOpen}>
-          <DialogContent className="border-cyan-400/50 bg-black/95 backdrop-blur-md p-4">
-            <DialogHeader className="mb-2">
-              <DialogTitle>Histórico de Sorteios</DialogTitle>
-            </DialogHeader>
-            <DialogClose className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
-              <XMarkIcon className="w-5 h-5" />
-            </DialogClose>
-            <HistoryPanel
-              entries={history}
-              visible={true}
-              showAll={true}
-              className="border-white/10"
-            />
-          </DialogContent>
-        </Dialog>
+      <Dialog open={mobileHistoryOpen} onOpenChange={setMobileHistoryOpen}>
+        <DialogContent className="border-cyan-400/50 bg-black/95 backdrop-blur-md p-4">
+          <DialogHeader className="mb-2">
+            <DialogTitle>
+              {rouletteTab === "agents"
+                ? "Histórico de Sorteios"
+                : "Histórico de Armas"}
+            </DialogTitle>
+          </DialogHeader>
+          <DialogClose className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
+            <XMarkIcon className="w-5 h-5" />
+          </DialogClose>
+          <HistoryPanel
+            entries={activeHistory}
+            visible={true}
+            showAll={true}
+            title={activeHistoryTitle}
+            iconClassName={weaponIconClassName}
+            className="border-white/10"
+          />
+        </DialogContent>
+      </Dialog>
 
         <Dialog open={transferTarget !== null} onOpenChange={(open) => { if (!open) setTransferTarget(null); }}>
           <DialogContent className="border-cyan-400/50">

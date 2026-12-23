@@ -5,6 +5,8 @@ interface WeaponSpotlightProps {
   isSpinning: boolean;
   enabledCount: number;
   totalCount: number;
+  isMultiplayer?: boolean;
+  isHost?: boolean;
 }
 
 export function WeaponSpotlight({
@@ -12,6 +14,8 @@ export function WeaponSpotlight({
   isSpinning,
   enabledCount,
   totalCount,
+  isMultiplayer,
+  isHost,
 }: WeaponSpotlightProps) {
   if (!weapon) {
     return (
@@ -26,7 +30,9 @@ export function WeaponSpotlight({
             </span>
           </div>
           <p className="text-xs sm:text-sm text-valorant-cyan font-prompt">
-            Desmarque armas ou categorias no arsenal e clique em Rodar!
+            {isMultiplayer && !isHost
+              ? "Aguardando o Host iniciar a roleta de armas..."
+              : "Desmarque armas ou categorias no arsenal e clique em Rodar!"}
           </p>
         </div>
         <span className="px-2.5 py-1 rounded-sm bg-white/5 border border-white/15 text-[11px] sm:text-xs font-montserrat font-bold uppercase tracking-wider text-white/80 shrink-0">

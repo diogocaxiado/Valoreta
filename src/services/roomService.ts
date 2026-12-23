@@ -463,6 +463,56 @@ export function subscribeRoomHistory(
   });
 }
 
+export async function recordRoomWeaponHistory(
+  roomId: string,
+  entry: RoomHistoryEntry
+): Promise<void> {
+  const historyRef = ref(db, `room/${roomId}/weaponHistory`);
+
+  await runTransaction(historyRef, (current: Record<string, RoomHistoryEntry> | null) => {
+    const map = current ?? {};
+
+    map[entry.historyId] = entry;
+
+    const existing = Object.values(map);
+    if (existing.length > HISTORY_LIMIT) {
+      const sorted = [...existing].sort((a, b) => a.rolledAt - b.rolledAt);
+      const toRemove = sorted.slice(0, existing.length - HISTORY_LIMIT);
+      toRemove.forEach((e) => {
+        delete map[e.historyId];
+      });
+    }
+
+    return map;
+  });
+}
+
+export function subscribeRoomWeaponHistory(
+  roomId: string,
+  callback: (entries: RoomHistoryEntry[] | null) => void
+) {
+  const historyQuery = query(
+    ref(db, `room/${roomId}/weaponHistory`),
+    orderByChild("rolledAt"),
+    limitToLast(HISTORY_LIMIT)
+  );
+
+  return onValue(historyQuery, (snapshot) => {
+    const val = snapshot.val() as Record<string, RoomHistoryEntry> | null;
+    if (!val) {
+      callback(null);
+      return;
+    }
+
+    const entries = Object.entries(val).map(([key, entry]) => ({
+      ...entry,
+      historyId: entry.historyId ?? key,
+    }));
+
+    callback(entries);
+  });
+}
+
 // Sala é considerada inativa se nenhum jogador enviou heartbeat nos últimos 5 minutos
 export const ROOM_INACTIVITY_TIMEOUT_MS = 5 * 60 * 1000;
 

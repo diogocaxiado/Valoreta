@@ -1,13 +1,28 @@
 import { useState, useEffect } from "react";
-import { subscribeRoomHistory, RoomHistoryEntry } from "../services/roomService";
-import { loadSoloHistory, subscribeSoloHistory } from "../services/soloHistory";
+import {
+  subscribeRoomHistory,
+  subscribeRoomWeaponHistory,
+  RoomHistoryEntry,
+} from "../services/roomService";
+import {
+  loadSoloHistory,
+  subscribeSoloHistory,
+  loadSoloWeaponHistory,
+  subscribeSoloWeaponHistory,
+} from "../services/soloHistory";
 
-export function useRoomHistory(roomId?: string) {
+export function useRoomHistory(
+  roomId?: string,
+  kind: "agents" | "weapons" = "agents"
+) {
   const [entries, setEntries] = useState<RoomHistoryEntry[]>([]);
 
   useEffect(() => {
     if (roomId) {
-      const unsubscribe = subscribeRoomHistory(roomId, (data) => {
+      const subscribe =
+        kind === "weapons" ? subscribeRoomWeaponHistory : subscribeRoomHistory;
+
+      const unsubscribe = subscribe(roomId, (data) => {
         if (!data) {
           setEntries([]);
           return;
@@ -20,13 +35,17 @@ export function useRoomHistory(roomId?: string) {
       return () => unsubscribe();
     }
 
-    setEntries(loadSoloHistory());
-    const unsubscribe = subscribeSoloHistory(() => {
-      setEntries(loadSoloHistory());
+    const load = kind === "weapons" ? loadSoloWeaponHistory : loadSoloHistory;
+    const subscribe =
+      kind === "weapons" ? subscribeSoloWeaponHistory : subscribeSoloHistory;
+
+    setEntries(load());
+    const unsubscribe = subscribe(() => {
+      setEntries(load());
     });
 
     return () => unsubscribe();
-  }, [roomId]);
+  }, [roomId, kind]);
 
   return { history: entries };
 }

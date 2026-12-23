@@ -10,6 +10,8 @@ interface HistoryPanelProps {
   onToggleVisible?: () => void;
   className?: string;
   showAll?: boolean;
+  title?: string;
+  iconClassName?: string;
 }
 
 function formatTime(rolledAt: number) {
@@ -17,13 +19,19 @@ function formatTime(rolledAt: number) {
   return date.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 }
 
-function HistoryRow({ entry }: { entry: RoomHistoryEntry }) {
+function HistoryRow({
+  entry,
+  iconClassName,
+}: {
+  entry: RoomHistoryEntry;
+  iconClassName?: string;
+}) {
   return (
     <div className="flex items-center gap-2 px-2 py-1.5 rounded-sm text-sm bg-white/5 border border-white/10 shrink-0">
       <img
         src={entry.agentIcon}
         alt={entry.agentName}
-        className="w-7 h-7 sm:w-8 sm:h-8 object-contain shrink-0"
+        className={`${iconClassName ?? "w-7 h-7 sm:w-8 sm:h-8"} object-contain shrink-0`}
       />
       <div className="flex flex-col min-w-0">
         <span className="font-prompt text-xs sm:text-sm text-white/90 truncate">
@@ -74,6 +82,8 @@ export function HistoryPanel({
   onToggleVisible,
   className,
   showAll = false,
+  title = "Histórico",
+  iconClassName,
 }: HistoryPanelProps) {
   const prevRef = useRef<RoomHistoryEntry[]>(entries);
   const [epoch, setEpoch] = useState(0);
@@ -111,10 +121,10 @@ export function HistoryPanel({
           transition-colors cursor-pointer w-fit
           ${className ?? ""}
         `}
-        title="Mostrar histórico"
+        title={`Mostrar ${title.toLowerCase()}`}
       >
         <EyeIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-        Histórico
+        {title}
       </button>
     );
   }
@@ -128,7 +138,7 @@ export function HistoryPanel({
       }`}
     >
       <div className="text-xs sm:text-small font-prompt text-muted-foreground uppercase tracking-wider mb-2 sm:mb-2.5">
-        Histórico
+        {title}
       </div>
 
       <div
@@ -148,11 +158,11 @@ export function HistoryPanel({
               key={`${epoch}-${entry.historyId}`}
               style={{ animation: `history-cascade-in ${CASCADE_DURATION} ease` }}
             >
-              <HistoryRow entry={entry} />
+              <HistoryRow entry={entry} iconClassName={iconClassName} />
             </div>
           ) : (
             <div key={entry.historyId}>
-              <HistoryRow entry={entry} />
+              <HistoryRow entry={entry} iconClassName={iconClassName} />
             </div>
           )
         )}
