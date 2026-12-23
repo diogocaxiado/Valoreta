@@ -35,3 +35,33 @@ export interface IAgentAbilities {
   description: string;
   displayIcon: string;
 }
+
+export interface IWeaponDamageRange {
+  rangeStartMeters: number;
+  rangeEndMeters: number;
+  headDamage: number;
+  bodyDamage: number;
+  legDamage: number;
+}
+
+export interface IWeaponStats {
+  fireRate: number;
+  magazineSize: number;
+  reloadTimeSeconds: number;
+  damageRanges: IWeaponDamageRange[];
+}
+
+export interface IWeaponShopData {
+  cost: number;
+  category: string;
+  categoryText: string;
+}
+
+export interface IWeapon {
+  uuid: string;
+  displayName: string;
+  category: string;
+  displayIcon: string;
+  shopData: IWeaponShopData | null;
+  weaponStats: IWeaponStats | null;
+}

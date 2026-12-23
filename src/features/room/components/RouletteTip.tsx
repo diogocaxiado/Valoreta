@@ -4,15 +4,21 @@ interface RouletteTipProps {
   visible: boolean;
   onDismiss?: () => void;
   className?: string;
+  itemLabel?: string;
 }
 
-export function RouletteTip({ visible, onDismiss, className }: RouletteTipProps) {
+export function RouletteTip({
+  visible,
+  onDismiss,
+  className,
+  itemLabel = "agente sorteado",
+}: RouletteTipProps) {
   if (!visible) return null;
 
   return (
     <div
       role="status"
-      className={`flex items-center justify-between gap-2 w-full max-w-2xl lg:max-w-3xl xl:max-w-4xl 2xl:max-w-5xl px-3 py-1.5 rounded-sm bg-black/75 border border-cyan-400/35 backdrop-blur-sm text-[11px] sm:text-xs font-prompt text-white/80 ${
+      className={`flex items-center justify-between gap-2 w-full max-w-2xl lg:max-w-3xl xl:max-w-4xl 2xl:max-w-5xl px-3 py-1.5 rounded-sm bg-black/75 border border-valorant-cyan/35 backdrop-blur-sm text-[11px] sm:text-xs font-prompt text-white/80 ${
         className ?? ""
       }`}
     >
@@ -25,9 +31,9 @@ export function RouletteTip({ visible, onDismiss, className }: RouletteTipProps)
           Clique em <strong className="text-white font-semibold">Rodar</strong>{" "}
           para sortear novamente ou no{" "}
           <strong className="text-valorant-green font-semibold">
-            ícone do agente sorteado
+            ícone ({itemLabel})
           </strong>{" "}
-          para desmarcá-lo e liberar os filtros.
+          para desmarcar e liberar os filtros.
         </p>
       </div>
 

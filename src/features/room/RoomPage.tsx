@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { useRoulette } from "./hooks/useRoulette";
+import { useWeaponRoulette } from "./hooks/useWeaponRoulette";
 import { useRoom } from "../../hooks/useRoom";
 import { useRoomPresence } from "../../hooks/useRoomPresence";
 import { useRoomHistory } from "../../hooks/useRoomHistory";
@@ -26,6 +27,9 @@ import { RouletteMessage } from "./components/RouletteMessage";
 import { RouletteTip } from "./components/RouletteTip";
 import { CardAgents } from "./components/CardAgents";
 import { RoleFilter } from "./components/RoleFilter";
+import { WeaponSpotlight } from "./components/WeaponSpotlight";
+import { WeaponBuyMenu } from "./components/WeaponBuyMenu";
+import { WeaponPresetFilter } from "./components/WeaponPresetFilter";
 import { PlayerList } from "./components/PlayerList";
 import { HistoryPanel } from "./components/HistoryPanel";
 import { RoomAccessGate } from "./components/RoomAccessGate";
@@ -77,7 +81,11 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
   const { players, playerCount, isConnected: isPresenceConnected, currentPlayer } =
     useRoomPresence(isMultiplayer ? roomId : undefined, isMultiplayer ? playerId : undefined);
 
-  const { history } = useRoomHistory(isMultiplayer ? roomId : undefined);
+  const { history } = useRoomHistory(isMultiplayer ? roomId : undefined, "agents");
+  const { history: weaponHistory } = useRoomHistory(
+    isMultiplayer ? roomId : undefined,
+    "weapons"
+  );
 
   const [historyVisible, setHistoryVisible] = useState(true);
 
@@ -180,6 +188,28 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
     isHost: isMultiplayer ? isHost : undefined,
   });
 
+  const { state: weaponState, actions: weaponActions } = useWeaponRoulette({
+    mode,
+    roomId: isMultiplayer ? roomId : undefined,
+    roomState,
+    syncToRoom: isMultiplayer ? syncToRoom : undefined,
+    playerId: isMultiplayer ? playerId : undefined,
+    isHost: isMultiplayer ? isHost : undefined,
+  });
+
+  const [rouletteTab, setRouletteTab] = useState<"agents" | "weapons">("agents");
+  const activeHistory = rouletteTab === "agents" ? history : weaponHistory;
+  const activeHistoryTitle =
+    rouletteTab === "agents" ? "Histórico" : "Histórico de Armas";
+  const weaponIconClassName =
+    rouletteTab === "weapons" ? "w-11 h-7 sm:w-12 sm:h-8" : undefined;
+
+  useEffect(() => {
+    if (isMultiplayer && roomState?.rouletteTab) {
+      setRouletteTab(roomState.rouletteTab);
+    }
+  }, [isMultiplayer, roomState?.rouletteTab]);
+
   const {
     agents,
     enabledAgents,
@@ -202,7 +232,37 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
     setDescriptionAbility,
   } = actions;
 
-  if (isLoading) {
+  const {
+    weapons,
+    enabledWeapons,
+    randomWeapon,
+    selectedWeapon,
+    isSpinning: isWeaponSpinning,
+    isLoading: isWeaponsLoading,
+    error: weaponsError,
+  } = weaponState;
+
+  const {
+    handleSpin: handleSpinWeapon,
+    handleToggleWeapon,
+    handleToggleCategory,
+    handleClearWeapon,
+    handleApplyPreset,
+  } = weaponActions;
+
+  function handleTabChange(nextTab: "agents" | "weapons") {
+    if (isSpinning || isWeaponSpinning) return;
+    if (isMultiplayer && !canAct) return;
+    setRouletteTab(nextTab);
+    if (isMultiplayer && syncToRoom) {
+      syncToRoom({ rouletteTab: nextTab });
+    }
+  }
+
+  const activeLoading = rouletteTab === "agents" ? isLoading : isWeaponsLoading;
+  const activeError = rouletteTab === "agents" ? error : weaponsError;
+
+  if (activeLoading) {
     return (
       <main className="flex flex-col justify-center items-center w-full min-h-[100dvh] bg-black px-4 text-center">
         <div className="animate-pulse text-valorant-cyan font-montserrat font-bold text-xl sm:text-2xl md:text-h2 uppercase tracking-widest">
@@ -212,13 +272,13 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
     );
   }
 
-  if (error) {
+  if (activeError) {
     return (
       <main className="flex flex-col justify-center items-center w-full min-h-[100dvh] bg-black px-4 text-center gap-4">
         <h1 className="text-xl sm:text-2xl md:text-h2 text-valorant-red font-montserrat font-bold uppercase tracking-widest">
           Erro ao carregar dados
         </h1>
-        <p className="text-white font-prompt text-sm sm:text-base md:text-lg">{error.message}</p>
+        <p className="text-white font-prompt text-sm sm:text-base md:text-lg">{activeError.message}</p>
         <ShadcnButton
           variant="outline"
           size="default"
@@ -243,7 +303,21 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
     />
   );
 
-  const showRouletteTip = Boolean(randomAgent) && !isSpinning && canAct && !tipDismissed;
+  const weaponRouletteButton = (
+    <Button
+      title="Rodar"
+      variant="primary"
+      onClick={handleSpinWeapon}
+      disabled={enabledWeapons.length === 0 || (isMultiplayer && !canAct)}
+      loading={isWeaponSpinning}
+      restricted={isMultiplayer && !canAct}
+      tooltip={isMultiplayer && !canAct ? "Apenas o host da sala pode executar esta ação." : undefined}
+      className="px-6"
+    />
+  );
+
+  const showRouletteTip = Boolean(randomAgent) && !isSpinning && Boolean(canAct) && !tipDismissed;
+  const showWeaponTip = Boolean(randomWeapon) && !isWeaponSpinning && Boolean(canAct) && !tipDismissed;
 
   return (
     <main className="relative w-full min-h-[100dvh] lg:h-[100dvh] overflow-x-hidden overflow-y-auto lg:overflow-hidden flex flex-col">
@@ -266,6 +340,57 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
             <ArrowLeftIcon className="w-4 h-4" />
             <span>Voltar</span>
           </ShadcnButton>
+
+          <div
+            role="tablist"
+            aria-label="Modo da roleta"
+            className="h-9 sm:h-10 p-1 rounded-sm bg-black/75 border border-white/20 backdrop-blur-sm flex items-center gap-1"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={rouletteTab === "agents"}
+              onClick={() => handleTabChange("agents")}
+              disabled={(isMultiplayer && !canAct) || isSpinning || isWeaponSpinning}
+              title={isMultiplayer && !canAct ? "Apenas o Host pode alternar entre Agentes e Armas" : undefined}
+              className={`
+                h-full px-2.5 sm:px-3.5 rounded-sm text-[11px] sm:text-xs font-montserrat font-bold uppercase tracking-wider transition-all
+                ${rouletteTab === "agents"
+                  ? "bg-valorant-red text-white shadow-[0_0_12px_rgb(var(--theme-primary-rgb)/0.4)]"
+                  : "text-white/60 hover:text-white"
+                }
+                ${(isMultiplayer && !canAct) ? "cursor-default" : "cursor-pointer"}
+              `}
+            >
+              Agentes
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={rouletteTab === "weapons"}
+              onClick={() => handleTabChange("weapons")}
+              disabled={(isMultiplayer && !canAct) || isSpinning || isWeaponSpinning}
+              title={isMultiplayer && !canAct ? "Apenas o Host pode alternar entre Agentes e Armas" : undefined}
+              className={`
+                h-full px-2.5 sm:px-3.5 rounded-sm text-[11px] sm:text-xs font-montserrat font-bold uppercase tracking-wider transition-all flex items-center gap-1.5
+                ${rouletteTab === "weapons"
+                  ? "bg-valorant-red text-white shadow-[0_0_12px_rgb(var(--theme-primary-rgb)/0.4)]"
+                  : "text-white/60 hover:text-white"
+                }
+                ${(isMultiplayer && !canAct) ? "cursor-default" : "cursor-pointer"}
+              `}
+            >
+              <span>Armas</span>
+              <span
+                className={`px-1 py-0.5 rounded-sm text-[8px] sm:text-[9px] leading-none font-montserrat font-extrabold uppercase tracking-wider border ${rouletteTab === "weapons"
+                  ? "bg-black/30 text-white border-white/40"
+                  : "bg-valorant-cyan/20 text-valorant-cyan border-valorant-cyan/50"
+                  }`}
+              >
+                NOVO
+              </span>
+            </button>
+          </div>
         </div>
 
         <div className="flex items-center justify-end gap-2">
@@ -294,9 +419,9 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
             >
               <ClockIcon className="w-4 h-4 text-cyan-300" />
               <span>Histórico</span>
-              {history.length > 0 && (
+              {activeHistory.length > 0 && (
                 <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">
-                  {history.length}
+                  {activeHistory.length}
                 </span>
               )}
             </button>
@@ -361,8 +486,6 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
       <div className="hidden lg:flex flex-1 min-h-0 relative px-3 xl:px-4 pb-2.5 pt-1 z-10">
         {/* Left Rail: Players + History */}
         <aside className="absolute left-3 xl:left-4 top-1 bottom-2.5 w-44 xl:w-52 2xl:w-56 flex flex-col justify-between gap-2 min-h-0 z-20 pointer-events-none">
-          <ThemeSwitcher />
-
           {isMultiplayer ? (
             <PlayerList
               players={players}
@@ -379,69 +502,122 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
           )}
 
           <HistoryPanel
-            entries={history}
+            entries={activeHistory}
             visible={historyVisible}
             onToggleVisible={() => setHistoryVisible((v) => !v)}
+            title={activeHistoryTitle}
+            iconClassName={weaponIconClassName}
             className="max-h-[50%] min-h-0 pointer-events-auto"
           />
         </aside>
 
-        {/* Center Stage: Hero + Roulette Button + Agent Grid + Role Filter */}
-        <section className="w-full flex-1 min-w-0 flex flex-col items-center justify-end gap-2 min-h-0 relative px-48 xl:px-56 2xl:px-64">
-          {/* Personagem em camada inferior — sobe sem clip no topo; pés atrás da lista */}
-          {randomAgent ? (
-            <div className="absolute inset-x-0 -top-8 bottom-0 z-0 flex items-start justify-center pointer-events-none">
-              <AgentPortrait
-                agentId={randomAgent}
-                isSpinning={isSpinning}
-                getAgentData={getAgentData}
-                getAgentClass={getAgentClass}
-              />
-            </div>
+        {/* Center Stage: Hero + Roulette Button + Agent Grid / Weapon Buy Menu */}
+        <section
+          className={`w-full flex-1 min-w-0 flex flex-col items-center gap-2 min-h-0 relative px-48 xl:px-56 2xl:px-64 ${rouletteTab === "weapons"
+            ? "justify-center overflow-y-auto py-2"
+            : "justify-end"
+            }`}
+        >
+          {rouletteTab === "agents" ? (
+            <>
+              {/* Personagem em camada inferior — sobe sem clip no topo; pés atrás da lista */}
+              {randomAgent ? (
+                <div className="absolute inset-x-0 -top-8 bottom-0 z-0 flex items-start justify-center pointer-events-none">
+                  <AgentPortrait
+                    agentId={randomAgent}
+                    isSpinning={isSpinning}
+                    getAgentData={getAgentData}
+                    getAgentClass={getAgentClass}
+                  />
+                </div>
+              ) : (
+                <div className="flex-1 w-full min-h-0 flex items-center justify-center">
+                  <RouletteMessage
+                    randomAgent={randomAgent}
+                    isMultiplayer={isMultiplayer}
+                    isHost={isHost}
+                  />
+                </div>
+              )}
+
+              <div className="relative z-20 shrink-0 w-full flex flex-col items-center gap-2 xl:gap-2.5">
+                {rouletteButton}
+
+                {agents && (
+                  <div className="w-full flex flex-col items-center gap-1.5">
+                    <RoleFilter
+                      agents={agents}
+                      enabledAgents={enabledAgents}
+                      onRoleToggle={handleRoleToggle}
+                      canInteract={canAct}
+                      hasResult={!!randomAgent}
+                    />
+
+                    <CardAgents
+                      agents={agents}
+                      enabledAgents={enabledAgents}
+                      randomAgent={randomAgent}
+                      handleClickAgent={handleClickAgent}
+                      handleEnabledAgent={handleEnabledAgent}
+                      canInteract={canAct}
+                      isSpinning={isSpinning}
+                    />
+
+                    <RouletteTip
+                      visible={showRouletteTip}
+                      onDismiss={() => setTipDismissed(true)}
+                    />
+                  </div>
+                )}
+              </div>
+            </>
           ) : (
-            <div className="flex-1 w-full min-h-0 flex items-center justify-center">
-              <RouletteMessage
-                randomAgent={randomAgent}
+            <div className="relative z-20 w-full flex flex-col items-center gap-2.5 xl:gap-3">
+              <WeaponSpotlight
+                weapon={selectedWeapon}
+                isSpinning={isWeaponSpinning}
+                enabledCount={enabledWeapons.length}
+                totalCount={weapons?.length ?? 0}
                 isMultiplayer={isMultiplayer}
                 isHost={isHost}
               />
+
+              {weaponRouletteButton}
+
+              {weapons && (
+                <>
+                  <WeaponPresetFilter
+                    weapons={weapons}
+                    enabledWeapons={enabledWeapons}
+                    onApplyPreset={handleApplyPreset}
+                    canInteract={canAct}
+                    hasResult={!!randomWeapon}
+                  />
+
+                  <WeaponBuyMenu
+                    weapons={weapons}
+                    enabledWeapons={enabledWeapons}
+                    randomWeapon={randomWeapon}
+                    onToggleWeapon={handleToggleWeapon}
+                    onToggleCategory={handleToggleCategory}
+                    onClearWeapon={handleClearWeapon}
+                    canInteract={canAct}
+                    isSpinning={isWeaponSpinning}
+                  />
+                </>
+              )}
+
+              <RouletteTip
+                visible={showWeaponTip}
+                onDismiss={() => setTipDismissed(true)}
+                itemLabel="arma sorteada"
+              />
             </div>
           )}
-
-          <div className="relative z-20 shrink-0 w-full flex flex-col items-center gap-2 xl:gap-2.5">
-            {rouletteButton}
-
-            {agents && (
-              <div className="w-full flex flex-col items-center gap-1.5">
-                <RoleFilter
-                  agents={agents}
-                  enabledAgents={enabledAgents}
-                  onRoleToggle={handleRoleToggle}
-                  canInteract={canAct}
-                  hasResult={!!randomAgent}
-                />
-
-                <CardAgents
-                  agents={agents}
-                  enabledAgents={enabledAgents}
-                  randomAgent={randomAgent}
-                  handleClickAgent={handleClickAgent}
-                  handleEnabledAgent={handleEnabledAgent}
-                  canInteract={canAct}
-                  isSpinning={isSpinning}
-                />
-
-                <RouletteTip
-                  visible={showRouletteTip}
-                  onDismiss={() => setTipDismissed(true)}
-                />
-              </div>
-            )}
-          </div>
         </section>
 
         {/* Right Rail: Agent Overview */}
-        {randomAgent && (
+        {rouletteTab === "agents" && randomAgent && (
           <aside className="absolute right-3 xl:right-4 top-1 bottom-2.5 w-72 xl:w-80 2xl:w-96 flex flex-col justify-start min-h-0 z-30 pointer-events-none">
             <AgentOverview
               getAgentData={getAgentData}
@@ -482,74 +658,122 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
           >
             <ClockIcon className="w-4 h-4 text-cyan-300" />
             <span>Histórico</span>
-            {history.length > 0 && (
+            {activeHistory.length > 0 && (
               <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">
-                {history.length}
+                {activeHistory.length}
               </span>
             )}
           </button>
         </div>
 
-        {/* Hero Stage — personagem maior, torso/cabeça em evidência */}
-        {randomAgent ? (
-          <div className="relative w-full max-w-md h-64 sm:h-80 md:h-96 overflow-hidden">
-            <AgentPortrait
-              agentId={randomAgent}
-              isSpinning={isSpinning}
-              getAgentData={getAgentData}
-              getAgentClass={getAgentClass}
-            />
-          </div>
+        {rouletteTab === "agents" ? (
+          <>
+            {/* Hero Stage — personagem maior, torso/cabeça em evidência */}
+            {randomAgent ? (
+              <div className="relative w-full max-w-md h-64 sm:h-80 md:h-96 overflow-hidden">
+                <AgentPortrait
+                  agentId={randomAgent}
+                  isSpinning={isSpinning}
+                  getAgentData={getAgentData}
+                  getAgentClass={getAgentClass}
+                />
+              </div>
+            ) : (
+              <RouletteMessage
+                randomAgent={randomAgent}
+                isMultiplayer={isMultiplayer}
+                isHost={isHost}
+              />
+            )}
+
+            {/* Spin Button */}
+            <div className="relative z-20 w-full flex justify-center">
+              {rouletteButton}
+            </div>
+
+            {/* Agent Details */}
+            {randomAgent && (
+              <div className="relative z-20 w-full max-w-xl">
+                <AgentOverview
+                  getAgentData={getAgentData}
+                  getAgentClass={getAgentClass}
+                  abilities={abilities}
+                  descriptionAbility={descriptionAbility}
+                  setDescriptionAbility={setDescriptionAbility}
+                />
+              </div>
+            )}
+
+            {/* Filters & Agent Grid */}
+            {agents && (
+              <div className="relative z-20 w-full max-w-2xl flex flex-col items-center gap-2 sm:gap-2.5">
+                <RoleFilter
+                  agents={agents}
+                  enabledAgents={enabledAgents}
+                  onRoleToggle={handleRoleToggle}
+                  canInteract={canAct}
+                  hasResult={!!randomAgent}
+                />
+
+                <CardAgents
+                  agents={agents}
+                  enabledAgents={enabledAgents}
+                  randomAgent={randomAgent}
+                  handleClickAgent={handleClickAgent}
+                  handleEnabledAgent={handleEnabledAgent}
+                  canInteract={canAct}
+                  isSpinning={isSpinning}
+                />
+
+                <RouletteTip
+                  visible={showRouletteTip}
+                  onDismiss={() => setTipDismissed(true)}
+                />
+              </div>
+            )}
+          </>
         ) : (
-          <RouletteMessage
-            randomAgent={randomAgent}
-            isMultiplayer={isMultiplayer}
-            isHost={isHost}
-          />
-        )}
-
-        {/* Spin Button */}
-        <div className="relative z-20 w-full flex justify-center">
-          {rouletteButton}
-        </div>
-
-        {/* Agent Details */}
-        {randomAgent && (
-          <div className="relative z-20 w-full max-w-xl">
-            <AgentOverview
-              getAgentData={getAgentData}
-              getAgentClass={getAgentClass}
-              abilities={abilities}
-              descriptionAbility={descriptionAbility}
-              setDescriptionAbility={setDescriptionAbility}
-            />
-          </div>
-        )}
-
-        {/* Filters & Agent Grid */}
-        {agents && (
-          <div className="relative z-20 w-full max-w-2xl flex flex-col items-center gap-2 sm:gap-2.5">
-            <RoleFilter
-              agents={agents}
-              enabledAgents={enabledAgents}
-              onRoleToggle={handleRoleToggle}
-              canInteract={canAct}
-              hasResult={!!randomAgent}
+          <div className="relative z-20 w-full flex flex-col items-center gap-3">
+            <WeaponSpotlight
+              weapon={selectedWeapon}
+              isSpinning={isWeaponSpinning}
+              enabledCount={enabledWeapons.length}
+              totalCount={weapons?.length ?? 0}
+              isMultiplayer={isMultiplayer}
+              isHost={isHost}
             />
 
-            <CardAgents
-              agents={agents}
-              enabledAgents={enabledAgents}
-              randomAgent={randomAgent}
-              handleClickAgent={handleClickAgent}
-              handleEnabledAgent={handleEnabledAgent}
-              canInteract={canAct}
-              isSpinning={isSpinning}
-            />
+            <div className="w-full flex justify-center">
+              {weaponRouletteButton}
+            </div>
+
+            {weapons && (
+              <>
+                <WeaponPresetFilter
+                  weapons={weapons}
+                  enabledWeapons={enabledWeapons}
+                  onApplyPreset={handleApplyPreset}
+                  canInteract={canAct}
+                  hasResult={!!randomWeapon}
+                />
+
+                <WeaponBuyMenu
+                  weapons={weapons}
+                  enabledWeapons={enabledWeapons}
+                  randomWeapon={randomWeapon}
+                  onToggleWeapon={handleToggleWeapon}
+                  onToggleCategory={handleToggleCategory}
+                  onClearWeapon={handleClearWeapon}
+                  canInteract={canAct}
+                  isSpinning={isWeaponSpinning}
+                />
+              </>
+            )}
 
             <RouletteTip
-              visible={showRouletteTip}
+              visible={showWeaponTip}
               onDismiss={() => setTipDismissed(true)}
+              itemLabel="arma sorteada"
             />
           </div>
         )}
@@ -583,57 +807,63 @@ function RoomLayout({ mode, roomId, playerId }: RoomLayoutProps) {
       <Dialog open={mobileHistoryOpen} onOpenChange={setMobileHistoryOpen}>
         <DialogContent className="border-cyan-400/50 bg-black/95 backdrop-blur-md p-4">
           <DialogHeader className="mb-2">
-            <DialogTitle>Histórico de Sorteios</DialogTitle>
+            <DialogTitle>
+              {rouletteTab === "agents"
+                ? "Histórico de Sorteios"
+                : "Histórico de Armas"}
+            </DialogTitle>
           </DialogHeader>
           <DialogClose className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
             <XMarkIcon className="w-5 h-5" />
           </DialogClose>
           <HistoryPanel
-            entries={history}
+            entries={activeHistory}
             visible={true}
             showAll={true}
+            title={activeHistoryTitle}
+            iconClassName={weaponIconClassName}
             className="border-white/10"
           />
         </DialogContent>
       </Dialog>
 
-      <Dialog open={transferTarget !== null} onOpenChange={(open) => { if (!open) setTransferTarget(null); }}>
-        <DialogContent className="border-cyan-400/50">
-          <DialogHeader>
-            <DialogTitle>Transferir Host</DialogTitle>
-          </DialogHeader>
-          <DialogClose className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
-            <XMarkIcon className="w-5 h-5" />
-          </DialogClose>
-          <DialogDescription className="my-6">
-            Deseja transferir o Host da sala para <strong>{transferTarget?.name}</strong>?
-          </DialogDescription>
-          <div className="flex justify-end gap-2">
-            <ShadcnButton
-              variant="outline"
-              size="default"
-              onClick={() => setTransferTarget(null)}
-            >
-              Cancelar
-            </ShadcnButton>
-            <ShadcnButton
-              variant="default"
-              size="default"
-              onClick={handleConfirmTransfer}
-            >
-              Confirmar
-            </ShadcnButton>
-          </div>
-        </DialogContent>
-      </Dialog>
+        <Dialog open={transferTarget !== null} onOpenChange={(open) => { if (!open) setTransferTarget(null); }}>
+          <DialogContent className="border-cyan-400/50">
+            <DialogHeader>
+              <DialogTitle>Transferir Host</DialogTitle>
+            </DialogHeader>
+            <DialogClose className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
+              <XMarkIcon className="w-5 h-5" />
+            </DialogClose>
+            <DialogDescription className="my-6">
+              Deseja transferir o Host da sala para <strong>{transferTarget?.name}</strong>?
+            </DialogDescription>
+            <div className="flex justify-end gap-2">
+              <ShadcnButton
+                variant="outline"
+                size="default"
+                onClick={() => setTransferTarget(null)}
+              >
+                Cancelar
+              </ShadcnButton>
+              <ShadcnButton
+                variant="default"
+                size="default"
+                onClick={handleConfirmTransfer}
+              >
+                Confirmar
+              </ShadcnButton>
+            </div>
+          </DialogContent>
+        </Dialog>
 
-      {isMultiplayer && (
-        <ShareRoomModal
-          open={shareModalOpen}
-          onOpenChange={setShareModalOpen}
-          roomId={roomId || null}
-        />
-      )}
+        {isMultiplayer && (
+          <ShareRoomModal
+            open={shareModalOpen}
+            onOpenChange={setShareModalOpen}
+            roomId={roomId || null}
+          />
+        )}
 
     </main>
   );

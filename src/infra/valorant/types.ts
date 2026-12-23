@@ -1,4 +1,4 @@
-import { IAgent } from "../../types";
+import { IAgent, IWeapon } from "../../types";
 
 export interface ValorantApiResponse<T> {
   status: number;
@@ -10,4 +10,9 @@ export interface AgentsQueryParams {
   language?: string;
 }
 
+export interface WeaponsQueryParams {
+  language?: string;
+}
+
 export type AgentsResponse = ValorantApiResponse<IAgent[]>;
+export type WeaponsResponse = ValorantApiResponse<IWeapon[]>;

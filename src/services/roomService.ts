@@ -2,6 +2,7 @@ import { ref, set, update, onValue, get, child, remove, runTransaction, query, o
 import { db } from "../infra/firebase/config";
 
 export interface RoomState {
+  rouletteTab?: "agents" | "weapons";
   agentUuid?: string;
   agentAbilities?: Array<{
     slot: string;
@@ -16,6 +17,13 @@ export interface RoomState {
   rollStartedAt?: number;
   rollInitiatedBy?: string;
   rollId?: string;
+  weaponUuid?: string;
+  enabledWeapons?: string[];
+  weaponRolling?: boolean;
+  weaponRollWinner?: string;
+  weaponRollStartedAt?: number;
+  weaponRollInitiatedBy?: string;
+  weaponRollId?: string;
 }
 
 export interface RoomHistoryEntry {
@@ -435,6 +443,56 @@ export function subscribeRoomHistory(
 ) {
   const historyQuery = query(
     ref(db, `room/${roomId}/history`),
+    orderByChild("rolledAt"),
+    limitToLast(HISTORY_LIMIT)
+  );
+
+  return onValue(historyQuery, (snapshot) => {
+    const val = snapshot.val() as Record<string, RoomHistoryEntry> | null;
+    if (!val) {
+      callback(null);
+      return;
+    }
+
+    const entries = Object.entries(val).map(([key, entry]) => ({
+      ...entry,
+      historyId: entry.historyId ?? key,
+    }));
+
+    callback(entries);
+  });
+}
+
+export async function recordRoomWeaponHistory(
+  roomId: string,
+  entry: RoomHistoryEntry
+): Promise<void> {
+  const historyRef = ref(db, `room/${roomId}/weaponHistory`);
+
+  await runTransaction(historyRef, (current: Record<string, RoomHistoryEntry> | null) => {
+    const map = current ?? {};
+
+    map[entry.historyId] = entry;
+
+    const existing = Object.values(map);
+    if (existing.length > HISTORY_LIMIT) {
+      const sorted = [...existing].sort((a, b) => a.rolledAt - b.rolledAt);
+      const toRemove = sorted.slice(0, existing.length - HISTORY_LIMIT);
+      toRemove.forEach((e) => {
+        delete map[e.historyId];
+      });
+    }
+
+    return map;
+  });
+}
+
+export function subscribeRoomWeaponHistory(
+  roomId: string,
+  callback: (entries: RoomHistoryEntry[] | null) => void
+) {
+  const historyQuery = query(
+    ref(db, `room/${roomId}/weaponHistory`),
     orderByChild("rolledAt"),
     limitToLast(HISTORY_LIMIT)
   );
