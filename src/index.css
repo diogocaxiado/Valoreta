@@ -8,27 +8,58 @@
 }
 
 @layer base {
-  :root {
+  :root,
+  :root[data-theme="christmas"] {
     --background: 0 0% 0%;
     --foreground: 0 0% 95%;
     --card: 0 0% 5%;
     --card-foreground: 0 0% 95%;
     --popover: 0 0% 5%;
     --popover-foreground: 0 0% 95%;
-    --primary: 357 100% 63%;
+    --primary: 354 84% 52%;
     --primary-foreground: 0 0% 100%;
     --secondary: 0 0% 15%;
     --secondary-foreground: 0 0% 95%;
     --muted: 0 0% 10%;
     --muted-foreground: 0 0% 60%;
-    --accent: 180 100% 50%;
+    --accent: 45 96% 58%;
     --accent-foreground: 0 0% 0%;
     --destructive: 0 100% 50%;
     --destructive-foreground: 0 0% 100%;
     --border: 0 0% 20%;
     --input: 0 0% 20%;
-    --ring: 180 100% 50%;
+    --ring: 45 96% 58%;
     --radius: 0.5rem;
+    --theme-primary-rgb: 234 31 54;
+    --theme-accent-rgb: 251 209 49;
+    --theme-secondary-rgb: 30 184 102;
+  }
+
+  :root[data-theme="valorant"] {
+    --primary: 357 100% 63%;
+    --accent: 180 100% 50%;
+    --ring: 180 100% 50%;
+    --theme-primary-rgb: 255 70 84;
+    --theme-accent-rgb: 0 255 255;
+    --theme-secondary-rgb: 30 255 60;
+  }
+
+  :root[data-theme="cyberpunk"] {
+    --primary: 331 89% 60%;
+    --accent: 271 91% 65%;
+    --ring: 271 91% 65%;
+    --theme-primary-rgb: 244 63 151;
+    --theme-accent-rgb: 168 85 247;
+    --theme-secondary-rgb: 34 211 238;
+  }
+
+  :root[data-theme="eclipse"] {
+    --primary: 45 93% 47%;
+    --accent: 53 98% 64%;
+    --ring: 53 98% 64%;
+    --theme-primary-rgb: 234 179 8;
+    --theme-accent-rgb: 253 224 71;
+    --theme-secondary-rgb: 249 115 22;
   }
 
   * {
@@ -47,7 +78,7 @@
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgba(0, 255, 255, 0.35) rgba(0, 0, 0, 0.6);
+    scrollbar-color: rgb(var(--theme-accent-rgb) / 0.35) rgba(0, 0, 0, 0.6);
   }
 
   *::-webkit-scrollbar {
@@ -60,12 +91,12 @@
   }
 
   *::-webkit-scrollbar-thumb {
-    background: rgba(0, 255, 255, 0.35);
+    background: rgb(var(--theme-accent-rgb) / 0.35);
     border-radius: 3px;
   }
 
   *::-webkit-scrollbar-thumb:hover {
-    background: rgba(0, 255, 255, 0.6);
+    background: rgb(var(--theme-accent-rgb) / 0.6);
   }
 }
 
@@ -175,11 +206,75 @@
   will-change: transform, opacity;
 }
 
+@keyframes theme-snowfall {
+  0% {
+    transform: translate3d(0, -12vh, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.85;
+  }
+  90% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(var(--snow-drift, 24px), 108vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes theme-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes theme-ember-rise {
+  0% {
+    transform: translate3d(0, 108vh, 0) scale(0.8);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.8;
+  }
+  85% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(var(--ember-drift, -18px), -10vh, 0) scale(1.15);
+    opacity: 0;
+  }
+}
+
+.animate-theme-snow {
+  animation: theme-snowfall var(--snow-duration, 10s) linear var(--snow-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.animate-theme-twinkle {
+  animation: theme-twinkle var(--twinkle-duration, 2.4s) ease-in-out var(--twinkle-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.animate-theme-ember {
+  animation: theme-ember-rise var(--ember-duration, 9s) linear var(--ember-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-agent-reveal,
   .animate-card-winner,
   .animate-lobby-fade-up,
-  .animate-lobby-fade-up-delay {
+  .animate-lobby-fade-up-delay,
+  .animate-theme-snow,
+  .animate-theme-twinkle,
+  .animate-theme-ember {
     animation: none;
   }
 }

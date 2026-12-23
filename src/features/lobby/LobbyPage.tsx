@@ -7,6 +7,8 @@ import {
 } from "@heroicons/react/24/solid"
 import { Background } from "../../common/components/Background/Background"
 import { Topbar } from "../../common/components/Topbar/Topbar"
+import { ThemeSwitcher } from "../../common/components/ThemeSwitcher/ThemeSwitcher"
+import { useTheme } from "../../theme/ThemeProvider"
 import { Button } from "../../common/components/ui/button"
 import { Input } from "../../common/components/ui/input"
 import { LobbyButton } from "./components/LobbyButton"
@@ -36,6 +38,7 @@ const HIGHLIGHTS = [
 
 export function LobbyPage() {
   const navigate = useNavigate()
+  const { themeId } = useTheme()
   const [createModalOpen, setCreateModalOpen] = useState(false)
   const [roomCode, setRoomCode] = useState("")
   const [nameInput, setNameInput] = useState(getPlayerName())
@@ -92,7 +95,8 @@ export function LobbyPage() {
       <Background type="video" src={BgScreen} />
       <div className="fixed inset-0 z-0 pointer-events-none bg-gradient-to-br from-black/85 via-black/60 to-black/80" />
 
-      <header className="relative z-20 w-full flex items-center justify-end px-2 sm:px-4 pt-2 sm:pt-2.5 pb-1 shrink-0">
+      <header className="relative z-20 w-full flex items-center justify-end gap-2 px-2 sm:px-4 pt-2 sm:pt-2.5 pb-1 shrink-0">
+        <ThemeSwitcher />
         <Topbar title="Lobby" />
       </header>
 
@@ -103,7 +107,9 @@ export function LobbyPage() {
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-sm bg-black/70 border border-white/15 backdrop-blur-sm">
               <span className="w-2 h-2 rounded-full bg-valorant-red animate-pulse shadow-[0_0_8px_rgba(255,70,84,0.9)]" />
               <span className="text-[10px] sm:text-xs font-montserrat font-bold uppercase tracking-widest text-white/80">
-                Roleta de Agentes • Valorant
+                {themeId === "christmas"
+                  ? "Edição de Natal • Valorant"
+                  : "Roleta de Agentes • Valorant"}
               </span>
             </div>
 

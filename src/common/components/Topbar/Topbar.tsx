@@ -13,9 +13,9 @@ export function Topbar({ title, className, children }: TopbarProps) {
         className="
           h-9 sm:h-10 px-3 sm:px-4
           flex items-center gap-1.5 sm:gap-2
-          border border-cyan-400/80 border-t-0
-          bg-gradient-to-b from-cyan-800/30 to-transparent
-          shadow-[0_0_12px_rgba(0,255,255,0.45)]
+          border border-valorant-cyan/75 border-t-0
+          bg-gradient-to-b from-valorant-cyan/20 to-transparent
+          shadow-[0_0_12px_rgb(var(--theme-accent-rgb)/0.35)]
           backdrop-blur-sm
         "
       >
